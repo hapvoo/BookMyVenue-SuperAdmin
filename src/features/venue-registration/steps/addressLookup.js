@@ -42,31 +42,15 @@ export async function districtCentre(state, district) {
   if (!centres.has(key)) {
     centres.set(key, (async () => {
       try {
-        const rows = await catalogApi.searchPlaces(`${district}, ${state}`);
-        const row = (rows || []).find((r) => r.lat != null && (!r.state || r.state === state));
+        const rows = await catalogApi.searchPlaces(`${district}, ${state}, India`, { state, district });
+        const row = (rows || []).find((r) => r.lat != null && r.lng != null && r.inScope);
         return row ? { lat: row.lat, lng: row.lng } : null;
       } catch {
         return null;
       }
     })());
   }
-  return centres.get(key);
-}
-
-/**
- * The map point for a typed address, best match first, or null — the vendor
- * still confirms it (it is shown on the map before being kept).
- * → { lat, lng, label } | null
- */
-export async function geocodeAddress(parts, scope = {}) {
-  const text = parts.map((p) => String(p || '').trim()).filter(Boolean).join(', ');
-  if (text.length < 2) return null;
-  try {
-    const rows = await catalogApi.searchPlaces(text.slice(0, 100), scope);
-    const row = (rows || []).find((r) => r.lat != null && r.lng != null
-      && (!scope.state || !r.state || r.state === scope.state));
-    return row ? { lat: row.lat, lng: row.lng, label: row.formattedAddress || row.label } : null;
-  } catch {
-    return null;
-  }
+  const centre = await centres.get(key);
+  if (!centre) centres.delete(key);
+  return centre;
 }

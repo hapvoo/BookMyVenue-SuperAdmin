@@ -209,7 +209,7 @@ export default function VenueEditPage() {
     }
     if (locationMoved && !locationConfirmed) {
       setTab('location')
-      setSaveError({ message: 'This changes where the venue is on the map. Check the map preview and tick the confirmation on the Location tab.', code: 'LOCATION_UNCONFIRMED' })
+      setSaveError({ message: 'This changes where the venue is on the map. Check the map preview and confirm the new location on the Location tab.', code: 'LOCATION_UNCONFIRMED' })
       return
     }
     // Changes customers notice most (name, category, map location, cover,
@@ -345,7 +345,7 @@ export default function VenueEditPage() {
                 venueName={sections.basics.venueName}
                 location={sections.location}
                 onPatch={(updater) => patchSection('location', updater)}
-                confirmedKey={confirmedPin}
+                initialLocation={sectionsForEdit(payload).location}
                 onConfirm={setConfirmedPin}
               />
             </div>

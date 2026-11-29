@@ -138,7 +138,8 @@ export default function useVenueDraft() {
    * `strict` (submit path) sends values verbatim so the server validates and
    * names the offending field, instead of the autosave-friendly hold-back.
    */
-  const flushDirty = useCallback(async (force = false, strict = false) => {
+  const saveQueue = useRef(Promise.resolve());
+  const saveDirty = useCallback(async (force = false, strict = false) => {
     const toSave = Array.from(dirtyRef.current);
     if (toSave.length === 0) return true;
     // Repeated failures pause the automatic retries; the sections stay dirty
@@ -187,6 +188,12 @@ export default function useVenueDraft() {
     endSave(true);
     return true;
   }, [beginSave, endSave, ensureDraft, noteSaveError]);
+
+  const flushDirty = useCallback((force = false, strict = false) => {
+    const next = saveQueue.current.then(() => saveDirty(force, strict));
+    saveQueue.current = next.catch(() => {});
+    return next;
+  }, [saveDirty]);
 
   const debouncedFlush = useDebouncedCallback(flushDirty, 800);
 

@@ -25,6 +25,7 @@ export const catalogApi = {
     const qs = new URLSearchParams({ q: query })
     if (scope.state) qs.set('state', scope.state)
     if (scope.district) qs.set('district', scope.district)
+    if (scope.address) qs.set('address', '1')
     const res = await geoRequest(`/geo/search?${qs}`)
     return Array.isArray(res?.results) ? res.results : []
   },
@@ -41,16 +42,29 @@ export const catalogApi = {
     return Array.isArray(res?.suggestions) ? res.suggestions : []
   },
 
+  async resolveMapsLinkDetails(link) {
+    const path = `/maps/resolve?url=${encodeURIComponent(link)}`;
+    return geoRequest(path);
+  },
+
   async resolveMapsLink(link) {
-    if (!link) return null
+    if (!link) return null;
     try {
-      const res = await fetch(`${API_BASE}/maps/resolve?url=${encodeURIComponent(link)}`)
-      if (!res.ok) return null
-      const data = await res.json()
-      return data?.resolved || null
+      return (await this.resolveMapsLinkDetails(link))?.resolved || null;
     } catch {
-      return null
+      return null;
     }
+  },
+
+  async placeDetails(id, { session } = {}) {
+    const query = new URLSearchParams({ id });
+    if (session) query.set('session', session);
+    return (await geoRequest(`/geo/place?${query}`))?.result ?? null;
+  },
+
+  async reverseGeocode(lat, lng) {
+    const query = new URLSearchParams({ lat, lng });
+    return (await geoRequest(`/geo/reverse?${query}`))?.result ?? null;
   },
 }
 

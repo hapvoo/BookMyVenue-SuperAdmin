@@ -10,7 +10,7 @@
  */
 
 import { draftGroup } from '../../../constants/categories.js';
-import { exactPinCoords } from '../../../utils/maps.js';
+import { isVenueMapsLink, linkPoint } from '../steps/venuePin.js';
 import { GSTIN_RE, offeringErrors, offeringKindOf, offeringMissing } from '../offerings/model.js';
 import { timingsErrors } from '../../../utils/venueTimings.js';
 import { selectedSports } from '../../../constants/subcategories.js';
@@ -20,7 +20,6 @@ import {
   validateAmount,
   validateEmail,
   validateIfsc,
-  validateMapsLink,
   validatePan,
   validatePhone,
   validatePincode,
@@ -44,41 +43,16 @@ export function basicsErrors(b = {}) {
   });
 }
 
-// India's extent (with a margin) — the backend applies the same bounds.
-const INDIA_LAT = [6, 38];
-const INDIA_LNG = [68, 98];
+export const MAP_LOCATION_REQUIRED = 'Please select and confirm your venue location on the map.';
 
-/** The vendor-confirmed map pin as typed: both halves or neither, inside India. */
-function mapPinErrors(l) {
-  const lat = String(l.latitude ?? '').trim();
-  const lng = String(l.longitude ?? '').trim();
-  if (!lat && !lng) return {};
-  const nLat = Number(lat);
-  const nLng = Number(lng);
-  if (!lat || !Number.isFinite(nLat)) return { latitude: 'Enter a latitude, e.g. 17.385044' };
-  if (!lng || !Number.isFinite(nLng)) return { longitude: 'Enter a longitude, e.g. 78.486671' };
-  if (nLat < INDIA_LAT[0] || nLat > INDIA_LAT[1] || nLng < INDIA_LNG[0] || nLng > INDIA_LNG[1]) {
-    return { latitude: 'This point is outside India — check the latitude and longitude' };
-  }
-  return {};
-}
-
-/** The copy shown when a venue would be published without a usable pin. */
-export const MAP_LOCATION_REQUIRED =
-  'Add the exact map location: tap “Use my current location” at the venue, enter latitude and longitude, or paste the full Google Maps link from your browser (short share links have no pin)';
-
-/**
- * Does this Location section give the venue a real pin? Either the maps link
- * carries one, or the vendor confirmed latitude + longitude. The backend
- * refuses a submission without one (code MAP_LOCATION_REQUIRED) — venues
- * without a pin vanish from customers' "near me" searches.
- */
 export function hasMapLocation(l = {}) {
-  if (exactPinCoords(l.mapsLink || '')) return true;
-  const lat = Number(String(l.latitude ?? '').trim());
-  const lng = Number(String(l.longitude ?? '').trim());
-  return String(l.latitude ?? '').trim() !== '' && String(l.longitude ?? '').trim() !== ''
-    && Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0);
+  const confirmed = linkPoint(l.mapsLink);
+  if (!confirmed) return false;
+  const { lat, lng } = confirmed;
+  const hasHiddenPin = String(l.latitude ?? '').trim() || String(l.longitude ?? '').trim();
+  return lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98
+    && (!hasHiddenPin || (Math.abs(Number(l.latitude) - lat) < 0.000001
+      && Math.abs(Number(l.longitude) - lng) < 0.000001));
 }
 
 export function locationErrors(l = {}) {
@@ -96,12 +70,8 @@ export function locationErrors(l = {}) {
     stateName,
     district,
     city: !truthy(l.city) ? 'City / town is required' : null,
-    mapsLink: validateMapsLink(l.mapsLink, { required: true }),
-    ...mapPinErrors(l),
-    ...(truthy(l.mapsLink) && !validateMapsLink(l.mapsLink, { required: true })
-      && !hasMapLocation(l) && !mapPinErrors(l).latitude && !mapPinErrors(l).longitude
-      ? { latitude: MAP_LOCATION_REQUIRED }
-      : {}),
+    mapsLink: l.mapsLink && !isVenueMapsLink(l.mapsLink) ? 'Enter a valid Google Maps link'
+      : !hasMapLocation(l) ? MAP_LOCATION_REQUIRED : null,
   });
 }
 
@@ -192,7 +162,7 @@ export function fieldErrors(section, data) {
 
 const REQUIRED_KEYS = {
   basics: ['venueName', 'phone'],
-  location: ['houseStreet', 'pincode', 'stateName', 'district', 'city', 'mapsLink', 'latitude', 'longitude'],
+  location: ['houseStreet', 'pincode', 'stateName', 'district', 'city', 'mapsLink'],
   payout: ['acctHolder', 'bankName', 'acctNumber', 'ifsc', 'payoutPhone'],
 };
 
@@ -259,8 +229,7 @@ export function missingFor(stepIndex, draft) {
     if (!truthy(l.stateName)) m.push('State');
     if (!truthy(l.district)) m.push('District');
     if (!truthy(l.city)) m.push('City / Town');
-    if (!truthy(l.mapsLink)) m.push('Google Maps link');
-    else if (!hasMapLocation(l)) m.push('Exact map location (pin)');
+    if (!hasMapLocation(l)) m.push('Confirmed venue location');
   } else if (stepIndex === 2) {
     if ((draft.photos?.venuePhotos || []).length === 0) m.push('At least one venue photo');
   } else if (stepIndex === 3) {

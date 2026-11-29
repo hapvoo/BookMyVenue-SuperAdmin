@@ -137,6 +137,7 @@ export function editErrors(sections) {
   if (!str(sections.basics?.venueName).trim()) out.basics.venueName = 'Enter the venue name'
   if ((sections.photos?.venuePhotos || []).length === 0) out.photos.venuePhotos = 'Keep at least one venue photo'
   const conflict = pinConflict(sections.location)
+  delete out.location.mapsLink
   if (conflict) out.location.latitude = conflict
   // Edits never require fields a registration only asks for at submit
   // (e.g. a Google Maps link on an older venue) — just valid formats.
