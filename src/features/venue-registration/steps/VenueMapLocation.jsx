@@ -5,12 +5,19 @@ import { mapEmbedSrc, openInMapsUrl } from '@/utils/maps';
 import VenuePinMap from './VenuePinMap';
 import { addressParts, isVenueMapsLink, linkPoint, mismatch, point } from './venuePin';
 
-export default function VenueMapLocation({ location, venueName, onChange, onStart, error, allowGps = true, savedPoint }) {
+export default function VenueMapLocation({
+  location, venueName, onChange, onStart, error, allowGps = true, savedPoint,
+  onConfirmAddress, onPendingChange,
+}) {
+  const subject = onConfirmAddress ? 'event' : 'venue';
   const legacyPin = point(location.latitude, location.longitude);
   const fromLink = linkPoint(location.mapsLink);
   const saved = fromLink || legacyPin || savedPoint;
-  const [editing, setEditing] = useState(allowGps ? (!fromLink || (legacyPin && (legacyPin.lat !== fromLink.lat || legacyPin.lng !== fromLink.lng))) : !saved);
-  const [link, setLink] = useState(location.mapsLink || '');
+  const [editing, setEditing] = useState(() => {
+    if (onConfirmAddress || !allowGps) return !saved;
+    return !fromLink || Boolean(legacyPin && (legacyPin.lat !== fromLink.lat || legacyPin.lng !== fromLink.lng));
+  });
+  const [link, setLink] = useState(onConfirmAddress && saved ? '' : location.mapsLink || '');
   const [search, setSearch] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const session = useRef('');
@@ -39,24 +46,25 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
     return ++version.current;
   }
 
-  async function preview(p, id, label) {
+  async function preview(p, id, label, selectedPlace) {
     if (id !== version.current) return;
     if (!p) {
-      setStatus('Choose a venue location inside India.');
+      setStatus(subject === 'event' ? 'Choose an event location inside India.' : 'Choose a venue location inside India.');
       setBusy(false);
       return;
     }
-    setCandidate({ ...p, label });
+    onPendingChange?.(true);
+    setCandidate({ ...p, label, place: selectedPlace });
     setBusy(true);
     try {
       const place = await catalogApi.reverseGeocode(p.lat, p.lng);
       if (id !== version.current) return;
-      setCandidate({ ...p, label: [label, place?.formattedAddress].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(" ? ") });
+      setCandidate({ ...p, label: [...new Set([label, place?.formattedAddress].filter(Boolean))].join(' · '), place: place || selectedPlace });
       setConflict(mismatch(place, location));
-      setVerified(Boolean(place));
+      setVerified(Boolean(place || selectedPlace));
     } catch {
       if (id !== version.current) return;
-      setVerified(false);
+      setVerified(Boolean(selectedPlace));
     } finally {
       if (id === version.current) setBusy(false);
     }
@@ -90,7 +98,7 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
         const place = await catalogApi.placeDetails(response.placeId).catch(() => null);
         if (id !== version.current) return;
         const selected = point(place?.lat, place?.lng);
-        if (selected && !mismatch(place, location)) return await preview(selected, id, place.formattedAddress);
+        if (selected && !mismatch(place, location)) return await preview(selected, id, place.formattedAddress, place);
       }
       setShowSearch(true);
       await find(response.placeName || venueName, id);
@@ -104,9 +112,10 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
   useEffect(() => { resolveLink.current = resolve; });
   useEffect(() => {
     if (!editing || !link.trim() || !isVenueMapsLink(link)) return undefined;
+    if (onPendingChange && link === location.mapsLink) return undefined;
     resolveTimer.current = setTimeout(() => resolveLink.current(), 500);
     return () => clearTimeout(resolveTimer.current);
-  }, [editing, link]);
+  }, [editing, link, location.mapsLink, onPendingChange]);
 
   useEffect(() => {
     if (!editing || !showSearch || search.trim().length < 3) return undefined;
@@ -143,7 +152,7 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
         setBusy(false);
         return;
       }
-      await preview(point(place?.lat, place?.lng), id, place?.formattedAddress || suggestion.main);
+      await preview(point(place?.lat, place?.lng), id, place?.formattedAddress || suggestion.main, place);
     } catch {
       if (id !== version.current) return;
       setBusy(false);
@@ -190,6 +199,7 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
       return;
     }
     setShowSearch(true);
+    onPendingChange?.(true);
     setBusy(true);
     navigator.geolocation.getCurrentPosition(
       (result) => preview(point(result.coords.latitude, result.coords.longitude), id,
@@ -206,11 +216,15 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
   }
 
   function confirm() {
-    onChange({
+    const values = {
       latitude: String(candidate.lat),
       longitude: String(candidate.lng),
       mapsLink: openInMapsUrl({ coordinates: candidate }),
-    });
+    };
+    onChange?.(values);
+    onConfirmAddress?.(values, candidate.place);
+    onPendingChange?.(false);
+    if (onConfirmAddress) setLink('');
     setCentre(candidate);
     begin();
     setEditing(false);
@@ -225,7 +239,11 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
       {editing && (
         <>
           <TextField label="Google Maps link" value={link} type="url" autoComplete="off"
-            placeholder="https://maps.app.goo.gl/..." onChange={(e) => { begin(); setLink(e.target.value); }} />
+            placeholder="https://maps.app.goo.gl/..." onChange={(e) => {
+              begin();
+              setLink(e.target.value);
+              onPendingChange?.(true);
+            }} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Button variant="secondary" onClick={resolve}>Preview link</Button>
             {legacyPin && !linkPoint(location.mapsLink) && (
@@ -233,6 +251,15 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
             )}
             {allowGps && <Button variant="secondary" onClick={gps}>Use my current location</Button>}
             <Button variant="secondary" onClick={openMap}>Search or select location on map</Button>
+            {onPendingChange && (
+              <Button variant="ghost" onClick={() => {
+                begin();
+                setLink(saved ? '' : location.mapsLink || '');
+                setShowSearch(false);
+                if (saved) setEditing(false);
+                onPendingChange(false);
+              }}>Cancel location changes</Button>
+            )}
           </div>
           {showSearch && (
             <>
@@ -257,7 +284,7 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
             <ul style={{ display: 'grid', gap: 8, paddingLeft: 16 }}>
               {results.map((row, index) => (
                 <li key={index}>
-                  <Button variant="ghost" onClick={() => preview(point(row.lat, row.lng), begin(), row.formattedAddress || row.label)}>
+                  <Button variant="ghost" onClick={() => preview(point(row.lat, row.lng), begin(), row.formattedAddress || row.label, row)}>
                     {row.formattedAddress || row.label}
                   </Button>
                 </li>
@@ -270,7 +297,7 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
         <VenuePinMap point={pin} centre={centre} onSelect={(next) => preview(point(next.lat, next.lng), begin())} />
       )}
       {pin && (
-        <iframe title="Venue location preview" style={iframeStyle} loading="lazy"
+        <iframe title={`${subject === 'event' ? 'Event' : 'Venue'} location preview`} style={iframeStyle} loading="lazy"
           src={mapEmbedSrc({ coordinates: pin })} />
       )}
       {busy && <div role="status">Checking the map location...</div>}
@@ -280,12 +307,12 @@ export default function VenueMapLocation({ location, venueName, onChange, onStar
           <div>{candidate.label || addressParts(location).join(', ')}</div>
           {conflict && <div role="alert">This pin appears to be in a different place. Correct the address or move the pin before confirming.</div>}
           {!busy && !verified && <div>We could not check the address for this pin. Verify the spot on the map before confirming.</div>}
-          <div><Button disabled={busy || conflict} onClick={confirm}>Confirm venue location</Button></div>
+          <div><Button disabled={busy || conflict} onClick={confirm}>Confirm {subject} location</Button></div>
         </>
       )}
       {!editing && pin && (
         <>
-          <div role="status">Venue location confirmed.</div>
+          <div role="status">{subject === 'event' ? 'Event' : 'Venue'} location confirmed.</div>
           <div><Button variant="secondary" onClick={() => {
             begin();
             setEditing(true);

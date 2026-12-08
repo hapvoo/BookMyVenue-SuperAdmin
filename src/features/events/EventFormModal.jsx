@@ -3,6 +3,8 @@ import { fetchEventCategories } from '../../services/catalogApi.js'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
 import EventPhotos from './EventPhotos.jsx'
+import VenueMapLocation from '../venue-registration/steps/VenueMapLocation.jsx'
+import '@/reg-ui/reg-components.css'
 import {
   blankEvent, eventToForm, slugKey, todayISO, toPayload, validateEvent,
 } from './eventForm.js'
@@ -10,8 +12,7 @@ import {
 /**
  * EventFormModal — create or edit one ticketed event.
  *
- * Events are a super-admin product, so this is the ONLY event editor in the
- * product. It is a full-screen sheet rather than a centred dialog because the
+ * This is a full-screen sheet because the
  * form is long (dates and ticket rows grow), and a centred dialog on a phone
  * ends up a scrolling box inside a scrolling page.
  *
@@ -76,6 +77,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [locationPending, setLocationPending] = useState(false)
   const [categories, setCategories] = useState([])
   const today = useMemo(todayISO, [])
 
@@ -311,18 +313,23 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                   onChange={(e) => set('address', e.target.value)} style={input}
                 />
               </Field>
-              <Field
-                title="Google Maps link"
-                error={errors.mapsLink}
-                hint="Paste the Share link from Google Maps. Shown as a map on the event page."
-              >
-                <input
-                  className="bmva" type="url" value={form.mapsLink}
-                  onChange={(e) => set('mapsLink', e.target.value)}
-                  style={errors.mapsLink ? errorInput : input}
-                  placeholder="https://maps.app.goo.gl/…"
+              <div style={{ gridColumn: '1 / -1' }}>
+                <VenueMapLocation
+                  location={{ mapsLink: form.mapsLink }}
+                  savedPoint={event?.mapsLink === form.mapsLink ? event?.coordinates : undefined}
+                  venueName={form.venueName}
+                  error={errors.mapsLink}
+                  onPendingChange={setLocationPending}
+                  onConfirmAddress={({ mapsLink }, place) => setForm((previous) => ({
+                    ...previous,
+                    mapsLink,
+                    address: place?.formattedAddress?.slice(0, 300) || previous.address,
+                    locality: place?.locality?.slice(0, 120) || previous.locality,
+                    city: place?.city?.slice(0, 100) || previous.city,
+                  }))}
                 />
-              </Field>
+                {locationPending && <p>Confirm the location or cancel your location changes to continue.</p>}
+              </div>
               <Field title="Start time *" error={errors.startTime} hint="Applies to every date.">
                 <input
                   className="bmva" type="time" value={form.startTime}
@@ -547,11 +554,11 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
             flexWrap: 'wrap', justifyContent: 'flex-end',
           }}
         >
-          <Button variant="secondary" size="sm" disabled={busy} onClick={() => submit({ publish: false })}>
+          <Button variant="secondary" size="sm" disabled={busy || locationPending} onClick={() => submit({ publish: false })}>
             {busy ? 'Saving…' : editing ? 'Save changes' : 'Save as draft'}
           </Button>
           {form.status !== 'live' && (
-            <Button variant="primary" size="sm" disabled={busy} onClick={() => submit({ publish: true })}>
+            <Button variant="primary" size="sm" disabled={busy || locationPending} onClick={() => submit({ publish: true })}>
               {busy ? 'Saving…' : 'Save & publish'}
             </Button>
           )}
