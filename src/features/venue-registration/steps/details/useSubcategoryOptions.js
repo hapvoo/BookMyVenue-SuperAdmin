@@ -2,14 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '@/services/adminApi';
 import { customCategoryOf } from '@/constants/subcategories';
 
-// One fetch per page load, shared by every panel that mounts the hook;
-// `invalidateSubcategoryOptions` drops it after the Sub-categories page
-// changes something.
-let cached = null;
-export const invalidateSubcategoryOptions = () => {
-  cached = null;
-};
-
 /**
  * useSubcategoryOptions — the shared custom sub-categories the Register
  * Venues / All venues forms offer next to the built-in lists. The super
@@ -21,21 +13,16 @@ export const invalidateSubcategoryOptions = () => {
  * `sharedFor(type)` → [{ name, status }] for a wizard venue type.
  */
 export default function useSubcategoryOptions() {
-  const [rows, setRows] = useState(() => (cached && cached.data) || []);
+  const [rows, setRows] = useState([]);
 
   useEffect(() => {
     let alive = true;
-    if (!cached) cached = { data: null, promise: adminApi.listSubcategories() };
-    cached.promise
+    adminApi.listSubcategories()
       .then((res) => {
         const data = Array.isArray(res?.subCategories) ? res.subCategories : [];
-        cached.data = data;
         if (alive) setRows(data);
       })
-      .catch(() => {
-        // The built-in lists still work — never block registration on this.
-        cached = null;
-      });
+      .catch(() => {});
     return () => {
       alive = false;
     };

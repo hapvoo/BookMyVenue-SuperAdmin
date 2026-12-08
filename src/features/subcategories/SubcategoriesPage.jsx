@@ -6,7 +6,6 @@ import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import { categoryDisplay } from '../../constants/categories.js'
 import { subcategoryNameError, cleanSubcategoryName } from '../../constants/subcategories.js'
-import { invalidateSubcategoryOptions } from '../venue-registration/steps/details/useSubcategoryOptions.js'
 import { addedBy, listParams, spellingEditError, statusToast } from './subcategoryList.js'
 
 const inputStyle = {
@@ -61,7 +60,6 @@ export default function SubcategoriesPage() {
   useEffect(() => { load() }, [load])
 
   const changed = (message) => {
-    invalidateSubcategoryOptions()
     showToast(message)
     load()
   }
@@ -123,7 +121,7 @@ export default function SubcategoriesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <form onSubmit={add} className="card" style={{ padding: isMobile ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--text-heading)' }}>Add a sub-category</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--text-heading)' }}>Add a venue subcategory or event category</div>
         <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
           Approved straight away and offered to every vendor registering under that category.
         </div>
@@ -143,7 +141,7 @@ export default function SubcategoriesPage() {
 
       <div className="card" style={{ padding: isMobile ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--text-heading)', flex: 1 }}>Custom sub-categories</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, color: 'var(--text-heading)', flex: 1 }}>Category approvals</div>
           <select className="bmva" style={{ ...inputStyle, ...(isMobile && { flex: '1 1 100%' }) }} value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)} aria-label="Filter by category">
             <option value="">All categories</option>

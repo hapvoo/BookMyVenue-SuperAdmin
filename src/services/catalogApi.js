@@ -72,7 +72,7 @@ export const catalogApi = {
  * The canonical event categories (Navaratri, Dandiya, …) the backend will
  * accept. Read from the PUBLIC config so the admin event form offers exactly
  * what the API canonicalises, instead of a hard-coded copy that drifts.
- * Returns [] on failure — the form then falls back to a free-text category.
+ * Returns [] on failure so the form can use its built-in category choices.
  */
 export async function fetchEventCategories() {
   try {

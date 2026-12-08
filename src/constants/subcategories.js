@@ -24,24 +24,35 @@ export const OTHERS_OPTION = 'Others';
 export const MAX_NAME = 40;
 export const MAX_PER_VENUE = 10;
 
-// The venue types whose form has a sub-category list to extend, and that
-// list. Theatres and resorts have none; an "Others" venue types its own.
+// Built-in choices, including the catalogue lists for theatres and resorts.
 export const FIXED_SUBCATS = {
   'Private Hall': HALL_SUBCATS,
+  'Private Theatre': [
+    'Movie Screening', 'OTT Movies', 'Live Sports Screening', 'Live Streaming',
+    'Birthday Celebration', 'Anniversary Celebration', 'Marriage Proposal',
+    'Surprise Celebration', 'Friends & Family Movie Night',
+  ],
+  'Open Theatre': [
+    'Movie Screening', 'Live Sports Screening', 'Birthday Celebration', 'Anniversary Celebration',
+    'Marriage Proposal', 'Surprise Celebration', 'Rooftop Party', 'Private Dining',
+  ],
   Playzone: PLAYZONE_SPORTS,
   Playstation: PLAYSTATION_SUBCATS,
+  Resort: [
+    'Day Outing', 'Night Outing', 'Family Gateway', 'Couple stay', 'Pool Party',
+    'Wedding Events', 'Campfire', 'Weekend Stay', 'Get Together Party',
+  ],
   Gym: GYM_SUBCATS,
   'Big Screen Surprise': SURPRISE_OCCASIONS,
 };
 
 const typeOf = (type) => normalizeVenueType(type) || type;
 
-/** Does this venue type take custom sub-categories? */
-export const supportsCustom = (type) => Boolean(FIXED_SUBCATS[typeOf(type)]);
-
 /** The catalogue category custom names attach to ('Play zone'…), or ''. */
-export const customCategoryOf = (type) =>
-  (supportsCustom(type) && VENUE_TYPES[typeOf(type)]?.category) || '';
+export const customCategoryOf = (type) => VENUE_TYPES[typeOf(type)]?.category || '';
+
+/** Every stored venue type can register custom subcategories. */
+export const supportsCustom = (type) => Boolean(customCategoryOf(type));
 
 /** Which draft map the type ticks its sub-categories in. */
 export const subcatMapKey = (type) => (typeOf(type) === 'Playzone' ? 'sports' : 'subCategories');
@@ -61,14 +72,15 @@ const ALLOWED = /^[\p{L}\p{N} &/\-'.(),+]+$/u;
 const RESERVED = new Set(['other', 'others', 'none', 'na', 'n a']);
 
 /** '' when the typed name is usable, else the message to show. */
-export function subcategoryNameError(raw) {
+export function subcategoryNameError(raw, label = 'subcategory') {
   const name = cleanSubcategoryName(raw);
-  if (!name) return 'Enter a subcategory name.';
-  if (name.length < 2) return 'A subcategory name needs at least 2 characters.';
-  if (name.length > MAX_NAME) return `Keep the subcategory name under ${MAX_NAME} characters.`;
-  if (!/\p{L}/u.test(name)) return 'A subcategory name must contain letters.';
+  const length = [...name].length;
+  if (!name) return `Enter a ${label === 'event category' ? 'name for the event category' : `${label} name`}.`;
+  if (length < 2) return `The ${label} name needs at least 2 characters.`;
+  if (length > MAX_NAME) return `The ${label} name can have at most ${MAX_NAME} characters.`;
+  if (!/\p{L}/u.test(name)) return `The ${label} name must contain letters.`;
   if (!ALLOWED.test(name)) return "Use letters, numbers, spaces and & / - ' . ( ) + , only.";
-  if (RESERVED.has(subcategoryKey(name))) return 'Type the actual subcategory name instead of "Others".';
+  if (RESERVED.has(subcategoryKey(name))) return `Enter the actual ${label} name.`;
   return '';
 }
 
@@ -96,17 +108,21 @@ export const draftCustomNames = (details = {}) =>
  */
 export function gridItems(type, shared = [], details = {}) {
   const fixed = FIXED_SUBCATS[typeOf(type)] || [];
+  const map = details[subcatMapKey(type)] || {};
+  const selected = Object.keys(map).filter((name) => map[name] && !isOthersItem(name));
+  const selectedByKey = new Map(selected.map((name) => [subcategoryKey(name), name]));
   const items = [];
   const seen = new Set();
   const push = (name, custom, status = '') => {
     const key = subcategoryKey(name);
     if (!key || seen.has(key)) return;
     seen.add(key);
-    items.push({ name, custom, status });
+    items.push({ name: selectedByKey.get(key) || name, custom, status });
   };
   fixed.filter((n) => !isOthersItem(n)).forEach((n) => push(n, false));
   (shared || []).forEach((s) => push(s.name, true, s.status || 'approved'));
   draftCustomNames(details).forEach((n) => push(n, true, 'yours'));
+  selected.forEach((name) => push(name, false));
   const builtInOthers = fixed.find(isOthersItem);
   if (builtInOthers) items.push({ name: builtInOthers, custom: false, status: '', others: true });
   return { items, othersTile: !builtInOthers };
@@ -115,10 +131,16 @@ export function gridItems(type, shared = [], details = {}) {
 /** Ticked names in the type's map that are not built-in — what the draft
  *  declares as custom (order of ticking kept). */
 export function selectedCustomNames(details = {}, type = details.primaryCategory) {
-  const fixed = FIXED_SUBCATS[typeOf(type)];
-  if (!fixed) return [];
+  if (!supportsCustom(type)) return [];
+  const fixed = FIXED_SUBCATS[typeOf(type)] || [];
   const map = details[subcatMapKey(type)] || {};
-  return Object.keys(map).filter((k) => map[k] && !findSameName(k, fixed));
+  const seen = new Set(fixed.map(subcategoryKey));
+  return Object.keys(map).filter((name) => {
+    const key = subcategoryKey(name);
+    if (!map[name] || !key || isOthersItem(name) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** details with `customSubCategories` brought in line with what is ticked. */

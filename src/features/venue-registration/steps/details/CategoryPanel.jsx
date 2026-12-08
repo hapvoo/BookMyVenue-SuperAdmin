@@ -60,14 +60,14 @@ function SubcategoryGrid({ type, details, shared, onToggle, onAdd, onRemove }) {
   return (
     <div style={{ marginTop: 18 }}>
       <div style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-heading)', marginBottom: 12 }}>
-        {SUBCAT_TITLES[type]}
+        {SUBCAT_TITLES[type] || 'Subcategories'}
       </div>
       <div className="rv-checkgrid">
         {items.map((item) => (
           // The Checkbox's own <label> is the only click handler — a second
           // onClick on the tile would fire together with it and undo the toggle.
           <div key={item.name} className="rv-amenity" data-on={isOn(item.name)}>
-            <Checkbox label={item.name} checked={isOn(item.name)} onChange={() => onToggle(item.name)} />
+            <Checkbox label={item.others ? OTHERS_OPTION : item.name} checked={isOn(item.name)} onChange={() => onToggle(item.name)} />
             {BADGE[item.status] && (
               <span style={{ flex: '0 0 auto', fontSize: 'var(--text-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--warning-700)', background: 'var(--warning-50)', borderRadius: 'var(--radius-pill)', padding: '2px 8px', marginLeft: 6 }}>
                 {BADGE[item.status]}
@@ -257,6 +257,7 @@ export default function CategoryPanel({ allowOthers = false }) {
 
       {supportsCustom(type) && (
         <SubcategoryGrid
+          key={type}
           type={type}
           details={details}
           shared={sharedFor(type)}

@@ -12,6 +12,8 @@
  * component stays about rendering.
  */
 
+import { eventCategoryErrors, eventCategoryPayload } from '../../constants/eventCategories.js'
+
 // Mirrors events/writes.py.
 export const MAX_DATES = 60
 export const MAX_TICKET_TYPES = 8
@@ -51,6 +53,7 @@ export const blankEvent = () => ({
   id: null,
   name: '',
   category: '',
+  customCategory: '',
   description: '',
   // ONE ordered list, not poster-plus-gallery. Photo #1 is the banner; the
   // split into two fields only exists in the API, and keeping it in the form
@@ -79,6 +82,7 @@ export const eventToForm = (row) => ({
   id: row.id,
   name: row.name || '',
   category: row.category || '',
+  customCategory: '',
   description: row.description || '',
   photos: [row.poster, ...(row.gallery || [])].filter(Boolean),
   venueName: row.venueName || '',
@@ -143,12 +147,11 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
  * { field: message } for everything wrong with `form`. Empty object = valid.
  * Keys match the form's field names so each input can show its own error.
  */
-export function validateEvent(form) {
-  const errors = {}
+export function validateEvent(form, categories) {
+  const errors = eventCategoryErrors(form, categories)
   const today = todayISO()
 
   if (isBlank(form.name)) errors.name = 'An event name is required.'
-  if (isBlank(form.category)) errors.category = 'Pick a category.'
   if (isBlank(form.venueName)) {
     errors.venueName = 'Where is it happening? A venue name is required.'
   }
@@ -270,7 +273,7 @@ export const slugKey = (raw) =>
 export function toPayload(form, { publish = false } = {}) {
   return {
     name: String(form.name || '').trim(),
-    category: String(form.category || '').trim(),
+    ...eventCategoryPayload(form),
     description: String(form.description || '').trim(),
     // Split back into the API's shape at the edge: first photo is the
     // poster, the rest are the gallery. Sending `gallery: []` explicitly

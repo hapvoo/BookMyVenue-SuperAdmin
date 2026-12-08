@@ -68,6 +68,7 @@ export function sectionsFromRecord(record = {}) {
       packages: (d.packages || []).map((p) => ({ label: str(p.label), details: str(p.details), price: str(p.price), duration: str(p.duration), chargePerHour: false, maxPersons: '' })),
       packageRequired: Boolean(d.packageRequired),
       subCategories: Object.fromEntries((d.occasions || []).map((o) => [o, true])),
+      customSubCategories: Array.isArray(d.customSubCategories) ? d.customSubCategories : [],
       extraPersonPrice: str(d.extraPersonPrice),
       maxExtraPersons: str(d.maxExtraPersons),
       extraHourPrice: str(d.extraHourPrice),

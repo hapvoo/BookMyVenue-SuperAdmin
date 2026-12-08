@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { CUSTOM_EVENT_CATEGORY, DEFAULT_EVENT_CATEGORIES, eventCategoryOptions } from '../../constants/eventCategories.js'
+import { MAX_NAME } from '../../constants/subcategories.js'
 import { fetchEventCategories } from '../../services/catalogApi.js'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
@@ -46,10 +48,10 @@ const sectionTitle = {
 
 const fieldError = { fontSize: 13, color: 'var(--error-600)', fontWeight: 600, marginTop: 5 }
 
-function Field({ title, error, hint, children, span }) {
+function Field({ title, htmlFor, error, hint, children, span }) {
   return (
     <div style={{ gridColumn: span ? '1 / -1' : undefined, minWidth: 0 }}>
-      <label style={label}>{title}</label>
+      <label htmlFor={htmlFor} style={label}>{title}</label>
       {children}
       {hint && !error && (
         <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 5 }}>{hint}</div>
@@ -78,7 +80,8 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
   const [serverError, setServerError] = useState('')
   const [busy, setBusy] = useState(false)
   const [locationPending, setLocationPending] = useState(false)
-  const [categories, setCategories] = useState([])
+  const [categories, setCategories] = useState(DEFAULT_EVENT_CATEGORIES)
+  const categoryOptions = eventCategoryOptions(categories, event?.category)
   const today = useMemo(todayISO, [])
 
   useEffect(() => {
@@ -146,7 +149,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
 
   const submit = async ({ publish }) => {
     setServerError('')
-    const found = validateEvent(form)
+    const found = validateEvent(form, categoryOptions.map(({ value }) => value))
     setErrors(found)
     if (Object.values(found).some(Boolean)) {
       setServerError('Please fix the highlighted fields.')
@@ -166,6 +169,9 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
     } catch (err) {
       // The server refused. Its message names the real reason (a date with
       // tickets sold, nothing bookable to publish) — show it unchanged.
+      if (err.code === 'EVENT_CATEGORY_INVALID') {
+        setErrors({ [form.category === CUSTOM_EVENT_CATEGORY ? 'customCategory' : 'category']: err.message })
+      }
       setServerError(err.message || 'Could not save this event.')
       if (err.code === 'SAVED_AS_DRAFT') {
         showToast?.('Saved as a draft — it was not published')
@@ -244,25 +250,30 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                   style={errors.name ? errorInput : input}
                 />
               </Field>
-              <Field title="Category *" error={errors.category}>
-                {categories.length > 0 ? (
-                  <select
-                    className="bmva" value={form.category}
-                    onChange={(e) => set('category', e.target.value)}
-                    style={errors.category ? errorInput : input}
-                  >
-                    <option value="">Select a category…</option>
-                    {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                ) : (
-                  <input
-                    className="bmva" type="text" value={form.category}
-                    placeholder="e.g. Navaratri"
-                    onChange={(e) => set('category', e.target.value)}
-                    style={errors.category ? errorInput : input}
-                  />
-                )}
+              <Field title="Category *" htmlFor="event-category" error={errors.category}
+                hint={form.category === event?.category && event.categoryStatus === 'pending'
+                  ? 'Approve this category from Sub-categories to make it visible to customers.' : undefined}>
+                <select
+                  id="event-category" className="bmva" value={form.category}
+                  onChange={(e) => set('category', e.target.value)}
+                  style={errors.category ? errorInput : input}
+                  aria-invalid={Boolean(errors.category)}
+                >
+                  <option value="">Select a category…</option>
+                  {categoryOptions.map(({ value, label: name }) => <option key={value} value={value}>{name}</option>)}
+                </select>
               </Field>
+              {form.category === CUSTOM_EVENT_CATEGORY && (
+                <Field title="Enter Event Category" htmlFor="custom-event-category" error={errors.customCategory}
+                  hint="Saving approves the new category for future events." span>
+                  <input
+                    id="custom-event-category" className="bmva" type="text" value={form.customCategory}
+                    maxLength={MAX_NAME} onChange={(e) => set('customCategory', e.target.value)}
+                    style={errors.customCategory ? errorInput : input}
+                    aria-invalid={Boolean(errors.customCategory)}
+                  />
+                </Field>
+              )}
               <Field title="Description" span>
                 <textarea
                   className="bmva" value={form.description}

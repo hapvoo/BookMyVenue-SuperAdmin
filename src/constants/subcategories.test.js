@@ -24,12 +24,15 @@ test('empty and junk names are refused', () => {
 test('which venue types take custom names, and where they are ticked', () => {
   assert.equal(supportsCustom('Playzone'), true);
   assert.equal(supportsCustom('Private Hall'), true);
-  assert.equal(supportsCustom('Resort'), false);
-  assert.equal(supportsCustom('Private Theatre'), false);
+  assert.equal(supportsCustom('Resort'), true);
+  assert.equal(supportsCustom('Private Theatre'), true);
+  assert.equal(supportsCustom('Open Theatre'), true);
   assert.equal(supportsCustom('Others'), false);
   assert.equal(customCategoryOf('Playzone'), 'Play zone');
   assert.equal(subcatMapKey('Playzone'), 'sports');
   assert.equal(subcatMapKey('Gym'), 'subCategories');
+  assert.equal(customCategoryOf('Open Theatre'), 'Open-air theatre');
+  assert.equal(customCategoryOf('Resort'), 'Resort');
 });
 
 test('the grid: built-ins, then shared names, then the draft\'s own, Others last', () => {
@@ -75,7 +78,18 @@ test('empty names and unsupported types are refused without changing the draft',
   const empty = addCustomSubcategory(start, 'Gym', '   ');
   assert.equal(empty.error, 'Enter a subcategory name.');
   assert.equal(empty.details, start);
-  assert.ok(addCustomSubcategory({}, 'Resort', 'Treehouse').error);
+  assert.ok(addCustomSubcategory({}, 'Others', 'Treehouse').error);
+});
+
+test('resorts and both theatres select custom names through the same grid', () => {
+  for (const type of ['Resort', 'Private Theatre', 'Open Theatre']) {
+    const start = { primaryCategory: type, subCategories: {} };
+    const { details, error } = addCustomSubcategory(start, type, 'Open Mic Showcase');
+    assert.equal(error, '');
+    assert.deepEqual(details.customSubCategories, ['Open Mic Showcase']);
+    assert.equal(details.subCategories['Open Mic Showcase'], true);
+    assert.ok(gridItems(type, [], details).items.some(({ name, custom }) => name === 'Open Mic Showcase' && custom));
+  }
 });
 
 test('the declared list follows what is ticked; the hall\'s Others tile is not custom', () => {

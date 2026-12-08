@@ -19,7 +19,7 @@ const GRID = { display: 'grid', gridTemplateColumns: '1.5fr 1.1fr 150px 125px 15
 const FEE_GRID = { display: 'grid', gridTemplateColumns: '1.6fr 1.2fr 120px 140px 110px 120px', minWidth: 960, gap: 10 }
 
 export default function PayoutsPage() {
-  const { payoutsList, updatePayout, logAudit, showToast, vendors, venues, openDrawer, settings, bookings } = useAdmin()
+  const { payoutsList, updatePayout, logAudit, showToast, vendors, venues, openDrawer, settings, bookings, eventOrders } = useAdmin()
   const { width } = useViewport()
   const compact = width < 768
   const location = useLocation()
@@ -31,9 +31,7 @@ export default function PayoutsPage() {
   const [reportTo, setReportTo] = useState('')
   const reportRangeInvalid = Boolean(reportFrom && reportTo && reportFrom > reportTo)
 
-  // The platform's ONLY charge is the flat booking fee added to each online
-  // booking. The fee is FROZEN per booking at booking time — the current
-  // settings fee is only the fallback for legacy rows without one.
+  // A settings fallback is only needed for legacy venue records without a fee.
   const bookingFee = Number(settings?.fee) || 20
 
   const openVendor = (name) => {
@@ -44,12 +42,6 @@ export default function PayoutsPage() {
   const filtered = payoutsList.filter((p) => p.status === tab.toLowerCase())
   const duePayouts = payoutsList.filter((p) => p.status === 'pending')
   const dueTotal = duePayouts.reduce((a, p) => a + (Number(p.grossNum) || 0), 0)
-  // Platform earnings = Σ each booking's BOOKING-TIME frozen fee (a ₹20-era row
-  // adds 20, a ₹10-era row adds 10 — NOT today's fee × count). Walk-ins carry
-  // no fee, and cancelled/refunded/refund-pending rows return the fee with the
-  // money, so only kept fee-bearing rows count. This is fee INCOME — always ≥ 0.
-  const feeBearing = bookings.filter((b) => keepsMoney(b) && platformFeeOf(b, bookingFee) > 0)
-  const platformEarnings = feeBearing.reduce((s, b) => s + platformFeeOf(b, bookingFee), 0)
   // Platform-funded promos are a marketing SPEND, not negative income: the
   // vendor is paid the discount back via a higher payout (made-whole rule). We
   // surface it separately instead of netting it into "earnings" — which would
@@ -59,23 +51,16 @@ export default function PayoutsPage() {
     (s, b) => (keepsMoney(b) && b.offer?.source === 'platform' ? s + (Number(b.discountAmount) || 0) : s),
     0,
   )
-  const bookingsWord = `${feeBearing.length} booking fee${feeBearing.length === 1 ? '' : 's'}`
-  const earningsNote = promoSpend > 0
-    ? `${bookingsWord} · −₹${promoSpend.toLocaleString('en-IN')} funded in promos · tap for details`
-    : `${bookingsWord} · tap to see where the fee came from`
-
-  // Per-booking source of every rupee of platform fee — venue, who booked,
-  // pitch, category, the booking total, and the frozen fee that rolled up.
   const splitVenue = (name) => {
     const full = String(name || '')
     const i = full.indexOf(' — ')
     return i >= 0 ? { base: full.slice(0, i), pitch: full.slice(i + 3) } : { base: full, pitch: '' }
   }
   const catOf = (base) => (venues.find((v) => v.name === base || String(base).startsWith(String(v.name || '☒'))) || {}).category || '—'
-  const feeRows = feeBearing.map((b) => {
+  const venueFees = bookings.filter((b) => keepsMoney(b) && platformFeeOf(b, bookingFee) > 0).map((b) => {
     const { base, pitch } = splitVenue(b.venue)
     return {
-      id: b.id,
+      id: `venue:${b.id}`,
       venue: base,
       pitch: b.unitLabel || pitch || '—',
       category: catOf(base),
@@ -84,7 +69,21 @@ export default function PayoutsPage() {
       fee: platformFeeOf(b, bookingFee),
     }
   })
-  const feeGross = feeRows.reduce((s, r) => s + r.fee, 0)
+  const eventFees = eventOrders.filter((order) => order.paid && Number(order.fee) > 0).map((order) => ({
+    id: `event:${order.id}`,
+    venue: order.eventName,
+    pitch: `${order.tickets} ${order.tickets === 1 ? 'ticket' : 'tickets'}`,
+    category: order.eventCategory || 'Event',
+    customer: order.customer || 'Guest',
+    amount: Number(order.amount),
+    fee: Number(order.fee),
+  }))
+  const feeRows = [...venueFees, ...eventFees]
+  const platformEarnings = feeRows.reduce((sum, row) => sum + row.fee, 0)
+  const bookingsWord = `${feeRows.length} booking fee${feeRows.length === 1 ? '' : 's'}`
+  const earningsNote = promoSpend > 0
+    ? `${bookingsWord} · −₹${promoSpend.toLocaleString('en-IN')} funded in promos · tap for details`
+    : `${bookingsWord} · tap to see where the fee came from`
 
   const process = (p) => {
     updatePayout(p.id, { status: 'completed' })
@@ -111,7 +110,7 @@ export default function PayoutsPage() {
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, padding: '14px 12px 10px' }}>
             <div>
               <div style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 800, color: 'var(--text-heading)' }}>Where the platform fee came from</div>
-              <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Every online booking&apos;s booking-time frozen fee. Walk-ins, and cancelled / refunded bookings, carry none.</div>
+              <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>Fees recorded on venue bookings and paid event orders.</div>
             </div>
             <button onClick={() => setShowFees(false)} style={{ fontFamily: 'var(--font-body)', fontSize: 14.5, fontWeight: 700, color: 'var(--navy-600)', background: 'none', border: 'none', cursor: 'pointer', padding: 0, whiteSpace: 'nowrap' }}>Hide</button>
           </div>
@@ -121,7 +120,7 @@ export default function PayoutsPage() {
           ) : (
             <>
               <div style={{ ...FEE_GRID, padding: '10px 12px', fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)' }}>
-                <div>Venue</div><div>Booked by</div><div>Pitch</div><div>Category</div><div>Total</div><div>Platform fee</div>
+                <div>Venue or event</div><div>Booked by</div><div>Pitch or tickets</div><div>Category</div><div>Total</div><div>Platform fee</div>
               </div>
               {feeRows.map((r) => (
                 <div key={r.id} style={{ ...FEE_GRID, padding: '12px 12px', fontSize: 15, alignItems: 'center', borderBottom: '1px solid var(--neutral-100)' }}>
@@ -136,7 +135,7 @@ export default function PayoutsPage() {
               <div style={{ ...FEE_GRID, padding: '14px 12px 4px', fontSize: 15.5, alignItems: 'center' }}>
                 <div style={{ gridColumn: '1 / 5', fontWeight: 800, color: 'var(--text-heading)' }}>{promoSpend > 0 ? 'Gross fees collected' : 'Total platform fee'}</div>
                 <div />
-                <div style={{ fontWeight: 800, color: 'var(--text-heading)' }}>{fmt(feeGross)}</div>
+                <div style={{ fontWeight: 800, color: 'var(--text-heading)' }}>{fmt(platformEarnings)}</div>
               </div>
               {promoSpend > 0 && (
                 <>
