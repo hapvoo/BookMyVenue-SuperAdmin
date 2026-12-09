@@ -105,7 +105,7 @@ export default function BannersTab({ data, placement, run }) {
               {hero ? (
                 <div style={hintStyle}>{linkLabel(b.ctaUrl)} · {scheduleLine(b)}</div>
               ) : (
-                offerLine(b) && <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--red-600)' }}>{offerLine(b)}</div>
+                offerLine(b) && <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-accent)' }}>{offerLine(b)}</div>
               )}
               {b.redemptions > 0 && <div style={hintStyle}>Used on {b.redemptions} paid booking{b.redemptions === 1 ? '' : 's'}</div>}
               {(b.issues || []).map((issue) => (

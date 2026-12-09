@@ -244,7 +244,7 @@ export default function BannerEditor({ spec, categories, banner, placement, othe
   const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(200px,100%),1fr))', gap: 12 }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={banner ? 'Edit banner' : 'New banner'} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'rgba(6,21,44,.5)', overflowY: 'auto', padding: isMobile ? 0 : '32px 24px' }}>
+    <div role="dialog" aria-modal="true" aria-label={banner ? 'Edit banner' : 'New banner'} style={{ position: 'fixed', inset: 0, zIndex: 50, background: 'var(--overlay-backdrop)', overflowY: 'auto', padding: isMobile ? 0 : '32px 24px' }}>
       <div style={{ background: 'var(--surface-page, #fff)', borderRadius: isMobile ? 0 : 18, maxWidth: 1180, margin: '0 auto', boxShadow: 'var(--shadow-lg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '18px 22px', borderBottom: '1px solid var(--border-subtle)', position: 'sticky', top: 0, background: 'inherit', zIndex: 1, borderRadius: isMobile ? 0 : '18px 18px 0 0' }}>
           <div style={{ ...sectionTitle, flex: 1 }}>{banner ? `Edit “${bannerName(banner)}”` : placement === 'promotions' ? 'New promotion' : 'New hero banner'}</div>

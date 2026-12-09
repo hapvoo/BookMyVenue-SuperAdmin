@@ -96,7 +96,7 @@ function EventOrderDetails({ o, compact, onDelete, onResend }) {
   const line = { display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: compact ? 15 : 16 }
   const strong = { fontWeight: 700, color: 'var(--text-heading)' }
   return (
-    <div style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', gap: compact ? 10 : 24, alignItems: compact ? 'stretch' : 'flex-start', background: '#F4EAE5', borderRadius: 12, padding: compact ? 14 : 18, margin: compact ? 0 : '0 12px 12px' }}>
+    <div style={{ display: 'flex', flexDirection: compact ? 'column' : 'row', gap: compact ? 10 : 24, alignItems: compact ? 'stretch' : 'flex-start', background: 'var(--surface-sunken)', borderRadius: 12, padding: compact ? 14 : 18, margin: compact ? 0 : '0 12px 12px' }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ fontSize: 13.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--text-muted)' }}>Tickets</div>
         {(o.items || []).map((i) => (
@@ -385,7 +385,7 @@ export default function BookingsPage() {
                   </div>
                 </div>
                 {expanded && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: '#F4EAE5', borderRadius: 12, padding: 14 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, background: 'var(--surface-sunken)', borderRadius: 12, padding: 14 }}>
                     <div style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--text-muted)' }}>Bill breakdown</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 15 }}><span>{displayInclusiveEnd(b.slotsDesc)}</span><span style={{ fontWeight: 700, color: 'var(--text-heading)' }}>{b.slotsAmt}</span></div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 15 }}><span>Add-ons</span><span style={{ fontWeight: 700, color: 'var(--text-heading)' }}>{b.addons}</span></div>
@@ -488,7 +488,7 @@ export default function BookingsPage() {
               </div>
 
               {expanded && (
-                <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', background: '#F4EAE5', borderRadius: 12, padding: 18, margin: '0 12px 12px' }}>
+                <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', background: 'var(--surface-sunken)', borderRadius: 12, padding: 18, margin: '0 12px 12px' }}>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 16 }}>
                     <div style={{ fontSize: 13.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em', color: 'var(--text-muted)' }}>Bill breakdown</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{displayInclusiveEnd(b.slotsDesc)}</span><span style={{ fontWeight: 700, color: 'var(--text-heading)' }}>{b.slotsAmt}</span></div>

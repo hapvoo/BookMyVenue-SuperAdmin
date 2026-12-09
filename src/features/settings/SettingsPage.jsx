@@ -20,7 +20,7 @@ function ChipList({ items, onRemove }) {
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {items.map((label) => (
-        <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15.5, fontWeight: 600, color: 'var(--text-heading)', background: '#F4EAE5', padding: '8px 8px 8px 14px', borderRadius: 999 }}>
+        <span key={label} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15.5, fontWeight: 600, color: 'var(--text-heading)', background: 'var(--surface-sunken)', padding: '8px 8px 8px 14px', borderRadius: 999 }}>
           {label}
           <button
             onClick={() => onRemove(label)}
@@ -159,7 +159,7 @@ export default function SettingsPage() {
         )}
         {settings.banners.map((bn) => (
           <div key={bn.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', border: '1px solid var(--border-subtle)', borderRadius: 12 }}>
-            <span style={{ width: 36, height: 36, borderRadius: 9, background: 'var(--surface-accent-soft)', color: 'var(--red-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto', overflow: 'hidden' }}>
+            <span style={{ width: 36, height: 36, borderRadius: 9, background: 'var(--surface-accent-soft)', color: 'var(--text-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto', overflow: 'hidden' }}>
               {bn.image ? <img src={bn.image} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Icon name="image" size={18} />}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
               </div>
               {bn.text && <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{bn.text}</div>}
               {bannerSummary(bn) && (
-                <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--red-600)' }}>{bannerSummary(bn)}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--text-accent)' }}>{bannerSummary(bn)}</div>
               )}
             </div>
           </div>

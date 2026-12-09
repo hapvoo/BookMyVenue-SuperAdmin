@@ -18,7 +18,7 @@ export default function SaveIndicator({ status = 'idle', savedAtLabel, errorDeta
   if (status === 'saving') {
     return (
       <div style={{ ...base, color: 'var(--text-muted)' }} aria-live="polite">
-        <Icon name="loader" size={16} className="animate-spin" style={{ color: 'var(--brand-accent)' }} />
+        <Icon name="loader" size={16} className="animate-spin" style={{ color: 'var(--text-accent)' }} />
         Saving…
       </div>
     );
@@ -36,7 +36,7 @@ export default function SaveIndicator({ status = 'idle', savedAtLabel, errorDeta
   // idle / saved
   return (
     <div style={{ ...base, color: 'var(--text-muted)' }} aria-live="polite">
-      <span style={{ color: 'var(--brand-accent)', display: 'inline-flex' }}>
+      <span style={{ color: 'var(--text-accent)', display: 'inline-flex' }}>
         <Icon name="save" size={16} />
       </span>
       {savedAtLabel ? `Draft saved · ${savedAtLabel}` : 'All changes saved'}

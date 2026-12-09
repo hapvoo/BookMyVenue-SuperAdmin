@@ -141,7 +141,7 @@ export default function FitnessPanel() {
 
       <div className="rv-panel">
         <div className="rv-panel-h">
-          Memberships &amp; pricing <span style={{ color: 'var(--brand-accent)' }}>*</span>
+          Memberships &amp; pricing <span style={{ color: 'var(--text-accent)' }}>*</span>
         </div>
         <div className="rv-off-note">
           Customers buy these plans online. Turn a plan off to stop selling it — members who already bought it keep it.

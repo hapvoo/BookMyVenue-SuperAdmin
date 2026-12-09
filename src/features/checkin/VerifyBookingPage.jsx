@@ -196,7 +196,7 @@ export default function VerifyBookingPage() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 1100 }}>
       <form className="card" onSubmit={verify} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ color: 'var(--brand-accent)', display: 'inline-flex' }}><Icon name="shield-check" size={22} /></span>
+          <span style={{ color: 'var(--text-accent)', display: 'inline-flex' }}><Icon name="shield-check" size={22} /></span>
           <div>
             <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>Look up a booking ID</div>
             <div style={{ fontSize: 14.5, color: 'var(--text-muted)' }}>

@@ -12,10 +12,15 @@ body {
   overflow-x: hidden;
 }
 
-a { color: var(--red-600); text-decoration: none; }
-a:hover { color: var(--red-700); text-decoration: underline; }
+a { color: var(--text-link); text-decoration: none; }
+a:hover { color: var(--brand-accent-ink-hover); text-decoration: underline; }
 
 button { font-family: var(--font-body); }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+input:is([type='checkbox'], [type='radio']) { accent-color: var(--brand-accent); }
 
 @keyframes bmvShimmer {
   0% { opacity: .45; }
@@ -25,23 +30,21 @@ button { font-family: var(--font-body); }
 
 input.bmva:focus, textarea.bmva:focus, select.bmva:focus {
   outline: none;
-  border-color: var(--brand-accent) !important;
-  box-shadow: 0 0 0 3px rgba(241, 37, 46, .18);
+  border-color: var(--border-accent) !important;
+  box-shadow: var(--ring-focus);
 }
 
-/* Warm card used across the admin panel */
 .card {
-  background: #FBF6F4;
+  background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  box-shadow: var(--shadow-sm);
 }
 
 .hover-row { transition: background .15s ease; }
-.hover-row:hover { background: #F4EAE5; }
+.hover-row:hover { background: var(--surface-sunken); }
 
 .hover-wash { transition: background .15s ease, border-color .15s ease; }
-.hover-wash:hover { background: #F4EAE5; border-color: var(--border-strong); }
+.hover-wash:hover { background: var(--surface-sunken); border-color: var(--border-strong); }
 
 .sidebar-item { transition: background .15s ease; }
 .sidebar-item:hover { background: rgba(255, 255, 255, .07); color: #fff; }

@@ -105,7 +105,7 @@ export default function OffersPanel() {
                 </button>
               </div>
               {norm && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--brand-accent)' }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 4, fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-accent)' }}>
                   <Icon name="ticket-percent" size={15} />
                   {offerSummary(norm)}
                   {norm.code ? ` · code ${norm.code}` : ''}

@@ -2,92 +2,84 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@500;600;700;800&display=swap');
 
 :root {
-  /* ---- Brand: Red (accent / CTA / energy) ---- */
-  --red-50:  #FFF1F1;
-  --red-100: #FFDDDE;
-  --red-200: #FFC1C3;
-  --red-300: #FF969A;
-  --red-400: #FA5A61;
-  --red-500: #F1252E;
-  --red-600: #D71620;
-  --red-700: #B30F18;
-  --red-800: #8F1017;
-  --red-900: #76141A;
+  /* HAPVOO logo orange. Darker shades support interactive states and light surfaces. */
+  --brand-accent: #FD5001;
+  --brand-accent-hover: #ef4900;
+  --brand-accent-press: #df4400;
+  --brand-accent-ink: #A53800;
+  --brand-accent-ink-hover: #7e2a00;
 
-  /* ---- Brand: Navy (primary / structure / text) ---- */
-  --navy-50:  #EEF1F6;
-  --navy-100: #D6DEEA;
-  --navy-200: #ABBACE;
-  --navy-300: #7789A6;
-  --navy-400: #45577A;
-  --navy-500: #22334F;
-  --navy-600: #14233D;
-  --navy-700: #0C1A32;
-  --navy-800: #06152C;
-  --navy-900: #030D1E;
+  /* Structure tokens used by shared controls. */
+  --navy-900: #090909;
+  --navy-800: #111111;
+  --navy-700: #292929;
+  --navy-600: #363636;
+  --navy-500: #454545;
+  --navy-400: #575757;
+  --navy-300: #767676;
+  --navy-200: #b2b2b2;
+  --navy-100: #d5d5d5;
+  --navy-50: #f7f7f7;
 
-  /* ---- Sidebar (black, with the red brand accent for the active item) ---- */
-  --sidebar-bg: #0A0A0A;
-  --sidebar-fg-muted: #C9CDD3;   /* inactive items — 12.6:1 on --sidebar-bg */
+  /* Sidebar */
+  --sidebar-bg: #0a0a0a;
+  --sidebar-fg-muted: #cdcdcd;
 
-  /* ---- Neutrals ---- */
-  --neutral-0:   #FFFFFF;
-  --neutral-50:  #F7F8FA;
-  --neutral-100: #EEF1F5;
-  --neutral-200: #E1E6EC;
-  --neutral-300: #CBD3DD;
-  --neutral-400: #9AA6B4;
-  --neutral-500: #6B7787;
-  --neutral-600: #4B5563;
-  --neutral-700: #333C49;
-  --neutral-800: #1F2733;
-  --neutral-900: #0F1620;
+  /* Neutrals */
+  --neutral-0: #ffffff;
+  --neutral-50: #f7f7f7;
+  --neutral-100: #f0f0f0;
+  --neutral-200: #e5e5e5;
+  --neutral-300: #d1d1d1;
+  --neutral-400: #949494;
+  --neutral-500: #575757;
+  --neutral-600: #454545;
+  --neutral-700: #292929;
+  --neutral-800: #1c1c1c;
+  --neutral-900: #111111;
 
   /* ---- Semantic status ---- */
-  --success-50:  #E9F9F0;
+  --success-50:  #F5F6F8;
   --success-500: #12B76A;
   --success-600: #0E9257;
   --success-700: #0A6E42;
 
-  --warning-50:  #FFF6E6;
+  --warning-50:  #F5F6F8;
   --warning-500: #F79009;
   --warning-600: #C86E05;
   --warning-700: #9A5502;
 
-  --error-50:  #FEECEB;
+  --error-50:  #F5F6F8;
   --error-500: #D92D20;
   --error-600: #B42318;
   --error-700: #8A1B12;
 
-  --info-50:  #EAF1FB;
+  --info-50:  #F5F6F8;
   --info-500: #2E6FE0;
   --info-600: #1F55BC;
 
   /* ---- Semantic aliases ---- */
   --brand-primary:      var(--navy-800);
-  --brand-accent:       var(--red-500);
-  --brand-accent-hover: var(--red-600);
-  --brand-accent-press: var(--red-700);
 
   --surface-page:        var(--neutral-50);
   --surface-card:        var(--neutral-0);
   --surface-sunken:      var(--neutral-100);
   --surface-inverse:     var(--navy-800);
-  --surface-accent-soft: var(--red-50);
+  --surface-accent-soft: var(--surface-sunken);
 
   --text-heading:   var(--navy-800);
   --text-body:      var(--neutral-700);
   --text-muted:     var(--neutral-500);
   --text-inverse:   var(--neutral-0);
-  --text-accent:    var(--red-600);
-  --text-link:      var(--red-600);
-  --text-on-accent: var(--neutral-0);
+  --text-accent:    var(--brand-accent-ink);
+  --text-link:      var(--brand-accent-ink);
+  --text-on-accent: var(--navy-900);
 
   --border-subtle:  var(--neutral-200);
   --border-default: var(--neutral-300);
   --border-strong:  var(--neutral-400);
-  --border-accent:  var(--red-500);
-  --focus-ring:     var(--red-500);
+  --border-accent:  var(--brand-accent);
+  --focus-ring:     var(--brand-accent);
 
   --status-success-fg: var(--success-700);
   --status-success-bg: var(--success-50);
@@ -122,14 +114,16 @@
   --radius-pill: 999px;
 
   /* ---- Shadows ---- */
-  --shadow-xs:  0 1px 2px rgba(6,21,44,0.06);
-  --shadow-sm:  0 1px 3px rgba(6,21,44,0.08), 0 1px 2px rgba(6,21,44,0.04);
-  --shadow-md:  0 4px 12px rgba(6,21,44,0.08), 0 2px 4px rgba(6,21,44,0.04);
-  --shadow-lg:  0 12px 28px rgba(6,21,44,0.10), 0 4px 8px rgba(6,21,44,0.05);
-  --shadow-xl:  0 24px 48px rgba(6,21,44,0.14), 0 8px 16px rgba(6,21,44,0.06);
-  --shadow-accent: 0 8px 20px rgba(241,37,46,0.28);
-  --ring-accent: 0 0 0 3px rgba(241,37,46,0.30);
-  --ring-focus:  0 0 0 3px rgba(46,111,224,0.35);
+  --shadow-xs:  0 1px 2px #1111110a;
+  --shadow-sm:  0 1px 3px #1111110d;
+  --shadow-md:  0 3px 9px #11111112;
+  --shadow-lg:  0 8px 22px #1111111a;
+  --shadow-xl:  0 16px 36px #11111124;
+  --ring-accent: 0 0 0 2px var(--focus-ring);
+  --ring-focus: var(--ring-accent);
+  --chart-venue: var(--brand-accent);
+  --chart-event: #858A94;
+  --overlay-backdrop: #11111166;
 
   /* ---- Spacing / layout ---- */
   --sidenav-width: 250px;
@@ -137,7 +131,7 @@
 }
 
 /* --- Scale tokens ported from the customer app so the venue-registration
-   wizard renders identically (additive: shared brand tokens are unchanged). --- */
+   wizard uses the same type and spacing scale. --- */
 :root {
   --fw-regular: 400;
   --fw-medium: 500;

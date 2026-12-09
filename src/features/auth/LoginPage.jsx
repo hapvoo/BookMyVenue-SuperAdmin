@@ -52,7 +52,7 @@ export default function LoginPage() {
       await adminApi.verifyOtp({ email, otp })
       setAuthed(true, email)
       const first = (email.split('@')[0].split(/[._-]/)[0] || 'admin')
-      showToast(`Welcome back, ${first[0].toUpperCase() + first.slice(1)} 👋`)
+      showToast(`Welcome back, ${first[0].toUpperCase() + first.slice(1)}`)
       navigate('/')
     } catch (e) {
       setErr(e.message || 'Could not verify the code — try again.')

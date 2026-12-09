@@ -12,7 +12,7 @@ export const STEPS = [
   { key: 'basic', label: 'Basic info', icon: 'building-2', section: 'basics' },
   { key: 'location', label: 'Location', icon: 'map-pin', section: 'location' },
   { key: 'photos', label: 'Photos', icon: 'image', section: 'photos' },
-  { key: 'details', label: 'Details', icon: 'sparkles', section: 'details' },
+  { key: 'details', label: 'Details', icon: 'info', section: 'details' },
   { key: 'payout', label: 'Payout / Bank', icon: 'wallet', section: 'payout' },
 ];
 

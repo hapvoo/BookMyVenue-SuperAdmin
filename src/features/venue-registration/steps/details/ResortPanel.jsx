@@ -196,7 +196,7 @@ export default function ResortPanel() {
 
       <div className="rv-panel">
         <div className="rv-panel-h">
-          Resort packages &amp; booking <span style={{ color: 'var(--brand-accent)' }}>*</span>
+          Resort packages &amp; booking <span style={{ color: 'var(--text-accent)' }}>*</span>
         </div>
         <div className="rv-off-note">
           Add as many packages as you sell — a family day out, a bachelor’s party, pool entry… Customers pick a

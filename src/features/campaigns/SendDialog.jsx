@@ -69,7 +69,7 @@ export default function SendDialog({ campaign, kind = 'promotional', audience, d
   const dryRun = delivery?.mode === 'dry-run'
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="send-title" style={{ position: 'fixed', inset: 0, background: 'rgba(6,21,44,.5)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div role="dialog" aria-modal="true" aria-labelledby="send-title" style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: 'var(--surface-card)', borderRadius: 16, boxShadow: 'var(--shadow-xl)', width: 480, maxWidth: '100%', padding: 24, display: 'flex', flexDirection: 'column', gap: 14, fontFamily: 'var(--font-body)' }}>
         <div id="send-title" style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 800, color: 'var(--text-heading)' }}>
           {dryRun ? 'Run a dry-run send?' : 'Send this campaign?'}

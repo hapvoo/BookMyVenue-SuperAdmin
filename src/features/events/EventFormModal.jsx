@@ -197,7 +197,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
     >
       <div
         style={{
-          background: '#FBF6F4', borderRadius: 18, width: '100%', maxWidth: 820,
+          background: 'var(--surface-card)', borderRadius: 18, width: '100%', maxWidth: 820,
           boxShadow: 'var(--shadow-lg, 0 18px 50px rgba(8,15,30,.28))',
           display: 'flex', flexDirection: 'column', marginBottom: 24,
         }}

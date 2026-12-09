@@ -23,7 +23,7 @@
   font-weight: var(--fw-semibold);
   cursor: pointer;
 }
-.rv-off-day[aria-pressed='true'] { background: var(--red-50); border-color: var(--brand-accent); color: var(--brand-accent); }
+.rv-off-day[aria-pressed='true'] { background: var(--surface-accent-soft); border-color: var(--brand-accent); color: var(--text-accent); }
 .rv-off-card {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);

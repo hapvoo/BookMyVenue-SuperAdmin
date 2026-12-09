@@ -118,7 +118,7 @@ export default function VenuesPage() {
             : `${filtering ? `${live.length} of ` : ''}${allLive.length} live venue${allLive.length === 1 ? '' : 's'}`}
           {unpinned.length > 0 && (
             <label style={{ marginLeft: 14, display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--warning-700, #b45309)', cursor: 'pointer' }}>
-              <input type="checkbox" checked={unpinnedOnly} onChange={(e) => setUnpinnedOnly(e.target.checked)} style={{ width: 16, height: 16, accentColor: '#F1252E' }} />
+              <input type="checkbox" checked={unpinnedOnly} onChange={(e) => setUnpinnedOnly(e.target.checked)} style={{ width: 16, height: 16, accentColor: 'var(--brand-accent)' }} />
               Only the {unpinned.length} without a valid map location
             </label>
           )}
@@ -172,13 +172,13 @@ export default function VenuesPage() {
             return (
               <div key={v.id} onClick={() => openDrawer('venue', v.id)} className="card hover-wash" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12, cursor: 'pointer' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <input type="checkbox" checked={selected} onClick={(e) => e.stopPropagation()} onChange={() => toggleSel(v.id)} style={{ width: 18, height: 18, accentColor: '#F1252E', cursor: 'pointer', flex: '0 0 auto' }} />
+                  <input type="checkbox" checked={selected} onClick={(e) => e.stopPropagation()} onChange={() => toggleSel(v.id)} style={{ width: 18, height: 18, accentColor: 'var(--brand-accent)', cursor: 'pointer', flex: '0 0 auto' }} />
                   <div style={{ width: 70, height: 50, borderRadius: 10, flex: '0 0 auto', backgroundColor: 'var(--neutral-100)', backgroundImage: `url('${v.photo}')`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-heading)', lineHeight: 1.3 }}>{v.name}</div>
                     <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{v.vendor} · {placeOf(v)}</div>
                     <PinBadge v={v} />
-                    {v.featured && <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--red-600)' }}>★ Featured on homepage</div>}
+                    {v.featured && <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-accent)' }}>Featured on homepage</div>}
                   </div>
                   <Badge status={badge} size="sm">{label}</Badge>
                 </div>
@@ -200,9 +200,9 @@ export default function VenuesPage() {
                     title="Feature on homepage"
                     style={{
                       fontFamily: 'var(--font-body)', fontSize: 16, fontWeight: 700,
-                      color: v.featured ? '#fff' : 'var(--text-muted)',
-                      background: v.featured ? 'var(--red-500)' : 'var(--surface-card)',
-                      border: `1px solid ${v.featured ? 'var(--red-500)' : 'var(--border-default)'}`,
+                      color: v.featured ? 'var(--text-on-accent)' : 'var(--text-muted)',
+                      background: v.featured ? 'var(--brand-accent)' : 'var(--surface-card)',
+                      border: `1px solid ${v.featured ? 'var(--brand-accent)' : 'var(--border-default)'}`,
                       borderRadius: 9, padding: '9px 16px', cursor: 'pointer', flex: '0 0 auto',
                     }}
                   >
@@ -229,12 +229,12 @@ export default function VenuesPage() {
               className="hover-row"
               style={{ ...GRID, padding: '14px 12px', fontSize: 16, alignItems: 'center', borderBottom: '1px solid var(--neutral-100)', cursor: 'pointer' }}
             >
-              <input type="checkbox" checked={selected} onClick={(e) => e.stopPropagation()} onChange={() => toggleSel(v.id)} style={{ width: 18, height: 18, accentColor: '#F1252E', cursor: 'pointer' }} />
+              <input type="checkbox" checked={selected} onClick={(e) => e.stopPropagation()} onChange={() => toggleSel(v.id)} style={{ width: 18, height: 18, accentColor: 'var(--brand-accent)', cursor: 'pointer' }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
                 <div style={{ width: 80, height: 58, borderRadius: 10, flex: '0 0 auto', backgroundColor: 'var(--neutral-100)', backgroundImage: `url('${v.photo}')`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 16.5, fontWeight: 700, color: 'var(--text-heading)', lineHeight: 1.3 }}>{v.name}</div>
-                  {v.featured && <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--red-600)' }}>★ Featured on homepage</div>}
+                  {v.featured && <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-accent)' }}>Featured on homepage</div>}
                   <PinBadge v={v} />
                 </div>
               </div>
@@ -257,9 +257,9 @@ export default function VenuesPage() {
                   title="Feature on homepage"
                   style={{
                     fontFamily: 'var(--font-body)', fontSize: 16.5, fontWeight: 700,
-                    color: v.featured ? '#fff' : 'var(--text-muted)',
-                    background: v.featured ? 'var(--red-500)' : 'var(--surface-card)',
-                    border: `1px solid ${v.featured ? 'var(--red-500)' : 'var(--border-default)'}`,
+                    color: v.featured ? 'var(--text-on-accent)' : 'var(--text-muted)',
+                    background: v.featured ? 'var(--brand-accent)' : 'var(--surface-card)',
+                    border: `1px solid ${v.featured ? 'var(--brand-accent)' : 'var(--border-default)'}`,
                     borderRadius: 9, padding: '8px 13px', cursor: 'pointer',
                   }}
                 >

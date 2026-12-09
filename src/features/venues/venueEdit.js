@@ -20,7 +20,7 @@ export const EDIT_TABS = [
   { key: 'basics', label: 'Basic info', icon: 'building-2' },
   { key: 'location', label: 'Location', icon: 'map-pin' },
   { key: 'photos', label: 'Photos', icon: 'image' },
-  { key: 'details', label: 'Details', icon: 'sparkles' },
+  { key: 'details', label: 'Details', icon: 'info' },
 ]
 
 const str = (v) => (v == null ? '' : String(v))

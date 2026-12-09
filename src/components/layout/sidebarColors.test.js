@@ -1,4 +1,4 @@
-// The sidebar is black with the red brand accent (tokens.css --sidebar-bg),
+// The sidebar is black with the orange brand accent (tokens.css --sidebar-bg),
 // on every page — AdminLayout renders both the desktop rail and the mobile
 // drawer. Run: npm test
 import test from 'node:test'
@@ -37,8 +37,16 @@ test('both sidebars (desktop and mobile drawer) use it, and none uses navy', () 
   }
 })
 
-test('sidebar text stays readable (WCAG AA) and the red active accent is kept', () => {
+test('sidebar text stays readable (WCAG AA) and the orange active accent is kept', () => {
   const bg = token('sidebar-bg')
+  const accent = token('brand-accent')
+  assert.equal(accent, '#FD5001')
+  assert.ok(contrast(accent, bg) >= 4.5)
+  assert.ok(contrast(accent, token('navy-900')) >= 4.5)
+  for (const shade of ['brand-accent-hover', 'brand-accent-press']) {
+    assert.ok(contrast(token(shade), token('navy-900')) >= 4.5)
+  }
+  assert.ok(contrast(token('brand-accent-ink'), token('neutral-100')) >= 4.5)
   assert.ok(contrast('#FFFFFF', bg) >= 4.5)
   assert.ok(contrast(token('sidebar-fg-muted'), bg) >= 4.5)
   assert.match(layout, /borderLeft: `3px solid \$\{isActive \? 'var\(--brand-accent\)'/)

@@ -69,7 +69,7 @@ function LoadingState() {
         color: 'var(--text-muted)',
       }}
     >
-      <Icon name="loader" size={32} className="animate-spin" style={{ color: 'var(--brand-accent)' }} />
+      <Icon name="loader" size={32} className="animate-spin" style={{ color: 'var(--text-accent)' }} />
       <span style={{ fontSize: 'var(--text-base)' }}>Preparing the form…</span>
     </div>
   );

@@ -36,7 +36,7 @@ export default function PhotoUploader({
     <div>
       <div style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--fw-bold)', color: 'var(--text-heading)' }}>
         {title}
-        {requiredMark && <span style={{ color: 'var(--brand-accent)' }}> *</span>}
+        {requiredMark && <span style={{ color: 'var(--text-accent)' }}> *</span>}
       </div>
       {description && (
         <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginTop: 4 }}>
@@ -66,7 +66,7 @@ export default function PhotoUploader({
               onSize={(size) => setSizes((s) => (s[p.url] ? s : { ...s, [p.url]: size }))}
             />
             {rules && i === 0 && !p.uploading && (
-              <span style={{ position: 'absolute', top: 8, left: 8, padding: '2px 8px', borderRadius: 999, background: 'var(--brand-accent)', color: '#fff', fontSize: 11, fontWeight: 700 }}>Cover</span>
+              <span style={{ position: 'absolute', top: 8, left: 8, padding: '2px 8px', borderRadius: 999, background: 'var(--brand-accent)', color: 'var(--text-on-accent)', fontSize: 11, fontWeight: 700 }}>Cover</span>
             )}
             {rules && sizes[p.url] && !p.uploading && (
               <span
@@ -90,7 +90,7 @@ export default function PhotoUploader({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  background: 'rgba(6,21,44,.45)',
+                  background: 'var(--overlay-backdrop)',
                   color: '#fff',
                 }}
               >

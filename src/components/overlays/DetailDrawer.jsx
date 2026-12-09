@@ -16,7 +16,7 @@ const sectionTitle = { fontSize: 13.5, fontWeight: 800, color: 'var(--text-headi
 
 function StatTile({ label, value }) {
   return (
-    <div style={{ background: '#F4EAE5', borderRadius: 12, padding: 16 }}>
+    <div style={{ background: 'var(--surface-sunken)', borderRadius: 12, padding: 16 }}>
       <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '.04em' }}>{label}</div>
       <div style={{ fontFamily: 'var(--font-display)', fontSize: 21, fontWeight: 800, color: 'var(--text-heading)', marginTop: 4 }}>{value}</div>
     </div>
@@ -82,7 +82,7 @@ function PartPaymentControl({ v, updateVenue, logAudit, showToast }) {
         Let customers pay only part of the bill online and settle the rest at the venue.
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', fontSize: 15.5, fontWeight: 700, color: 'var(--text-heading)' }}>
-        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} style={{ width: 18, height: 18, accentColor: '#F1252E', cursor: 'pointer' }} />
+        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--brand-accent)', cursor: 'pointer' }} />
         Enable part payment
       </label>
       {enabled && (
@@ -240,7 +240,7 @@ export default function DetailDrawer() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <Badge status={badge} size="md">{statusLabel}</Badge>
           <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--navy-600)', background: 'var(--navy-50)', padding: '5px 13px', borderRadius: 999 }}>{v.category}</span>
-          {v.featured && <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--red-600)' }}>★ Featured on homepage</span>}
+          {v.featured && <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--text-accent)' }}>Featured on homepage</span>}
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -265,7 +265,7 @@ export default function DetailDrawer() {
           <div style={sectionTitle}>Amenities</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {(v.amenities || []).map((am) => (
-              <span key={am} style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-body)', background: '#F4EAE5', padding: '7px 14px', borderRadius: 999 }}>{am}</span>
+              <span key={am} style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-body)', background: 'var(--surface-sunken)', padding: '7px 14px', borderRadius: 999 }}>{am}</span>
             ))}
           </div>
         </div>
@@ -522,11 +522,11 @@ export default function DetailDrawer() {
 
   return (
     <>
-      <div onClick={closeDrawer} style={{ position: 'fixed', inset: 0, background: 'rgba(6,21,44,.45)', zIndex: 40 }} />
+      <div onClick={closeDrawer} style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 40 }} />
       <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: isMobile ? '100vw' : 500, maxWidth: '100vw', background: 'var(--surface-card)', boxShadow: 'var(--shadow-xl)', zIndex: 41, display: 'flex', flexDirection: 'column', overflowY: 'auto', overflowX: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: isMobile ? '18px 16px' : '26px 30px', borderBottom: '1px solid var(--border-subtle)' }}>
           {header}
-          <button onClick={closeDrawer} aria-label="Close" style={{ width: 38, height: 38, borderRadius: 10, border: 'none', background: '#F4EAE5', color: 'var(--text-heading)', cursor: 'pointer', fontSize: 16, fontWeight: 800, flex: '0 0 auto' }}>×</button>
+          <button onClick={closeDrawer} aria-label="Close" style={{ width: 38, height: 38, borderRadius: 10, border: 'none', background: 'var(--surface-sunken)', color: 'var(--text-heading)', cursor: 'pointer', fontSize: 16, fontWeight: 800, flex: '0 0 auto' }}>×</button>
         </div>
         <div style={{ padding: isMobile ? '18px 16px' : '26px 30px', display: 'flex', flexDirection: 'column', gap: isMobile ? 20 : 24 }}>
           {body}

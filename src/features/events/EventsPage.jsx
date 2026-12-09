@@ -210,7 +210,7 @@ export default function EventsPage() {
       </div>
 
       <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
-        <strong style={{ color: promotedCount >= MAX_PROMOTED ? 'var(--red-600)' : 'var(--text-heading)' }}>
+        <strong style={{ color: promotedCount >= MAX_PROMOTED ? 'var(--text-accent)' : 'var(--text-heading)' }}>
           {promotedCount} / {MAX_PROMOTED}
         </strong>
         {' '}events promoted on the customer homepage
@@ -284,8 +284,8 @@ export default function EventsPage() {
                   )}
                 </div>
                 {isPromoted(e) && (
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--red-600)', marginTop: 2 }}>
-                    ★ Featured on homepage
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-accent)', marginTop: 2 }}>
+                    Featured on homepage
                   </div>
                 )}
                 <div style={{ fontSize: 14, color: 'var(--text-muted)', marginTop: 2, overflowWrap: 'anywhere' }}>
@@ -339,7 +339,7 @@ export default function EventsPage() {
                         ? `Up to ${MAX_PROMOTED} events can be promoted — remove one first`
                         : 'Feature this event on the customer homepage'}
                     >
-                      {busy ? '…' : '★ Promote'}
+                      {busy ? '…' : 'Promote'}
                     </Button>
                   )
                 )}

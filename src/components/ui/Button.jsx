@@ -1,19 +1,19 @@
 const VARIANTS = {
   primary: {
-    base: { background: 'var(--brand-accent)', color: '#fff', border: '1px solid var(--brand-accent)' },
+    base: { background: 'var(--brand-accent)', color: 'var(--text-on-accent)', border: '1px solid var(--brand-accent)' },
     hover: { background: 'var(--brand-accent-hover)', borderColor: 'var(--brand-accent-hover)' },
   },
   secondary: {
-    base: { background: 'var(--surface-card)', color: 'var(--text-heading)', border: '1px solid var(--border-default)' },
-    hover: { background: 'var(--neutral-100)' },
+    base: { background: 'var(--surface-card)', color: 'var(--text-accent)', border: '1px solid var(--border-default)' },
+    hover: { background: 'var(--surface-sunken)', borderColor: 'var(--border-accent)' },
   },
   navy: {
     base: { background: 'var(--navy-800)', color: '#fff', border: '1px solid var(--navy-800)' },
     hover: { background: 'var(--navy-600)', borderColor: 'var(--navy-600)' },
   },
   danger: {
-    base: { background: 'var(--error-500)', color: '#fff', border: '1px solid var(--error-500)' },
-    hover: { background: 'var(--error-600)', borderColor: 'var(--error-600)' },
+    base: { background: 'var(--error-600)', color: 'var(--text-inverse)', border: '1px solid var(--error-600)' },
+    hover: { background: 'var(--error-700)', borderColor: 'var(--error-700)' },
   },
   ghost: {
     base: { background: 'transparent', color: 'var(--text-heading)', border: '1px solid transparent' },

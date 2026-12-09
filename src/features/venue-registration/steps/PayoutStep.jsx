@@ -40,7 +40,7 @@ export default function PayoutStep() {
   return (
     <div className="rv-panel">
       <div className="rv-panel-h" style={{ marginBottom: 6 }}>
-        Payout / Bank account <span style={{ color: 'var(--brand-accent)' }}>*</span>
+        Payout / Bank account <span style={{ color: 'var(--text-accent)' }}>*</span>
       </div>
       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 18 }}>
         We collect customer payments and settle your share to this bank account. Double-check these,

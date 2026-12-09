@@ -112,7 +112,7 @@ export default function CustomerReviews() {
             </div>
             {r.hidden && r.hiddenReason && <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>Hidden: {r.hiddenReason}</div>}
             {r.reply && (
-              <div style={{ marginTop: 4, padding: '8px 12px', borderLeft: '3px solid var(--brand-accent, #F1252E)', background: 'var(--surface-sunken, #f6f6f6)', borderRadius: '0 8px 8px 0', opacity: r.replyHidden ? 0.7 : 1 }}>
+              <div style={{ marginTop: 4, padding: '8px 12px', borderLeft: '3px solid var(--brand-accent)', background: 'var(--surface-sunken, #f6f6f6)', borderRadius: '0 8px 8px 0', opacity: r.replyHidden ? 0.7 : 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 2 }}>
                   <span style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--text-heading)' }}>Vendor reply</span>
                   {r.repliedAt && <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{fmt(r.repliedAt)}</span>}

@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx'
 
 const TONES = {
-  accent:  { iconBg: 'var(--surface-accent-soft)', iconColor: 'var(--red-600)' },
+  accent:  { iconBg: 'var(--surface-accent-soft)', iconColor: 'var(--text-accent)' },
   navy:    { iconBg: 'var(--navy-50)',             iconColor: 'var(--navy-700)' },
   warning: { iconBg: 'var(--warning-50)',          iconColor: 'var(--warning-600)' },
   success: { iconBg: 'var(--success-50)',          iconColor: 'var(--success-600)' },

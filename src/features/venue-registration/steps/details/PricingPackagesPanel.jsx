@@ -13,7 +13,7 @@ export default function PricingPackagesPanel() {
   return (
     <div className="rv-panel">
       <div className="rv-panel-h">
-        Pricing packages <span style={{ color: 'var(--brand-accent)' }}>*</span>
+        Pricing packages <span style={{ color: 'var(--text-accent)' }}>*</span>
       </div>
       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', marginBottom: 16 }}>
         Add at least one package with a name and price (e.g. a 3-hour birthday package with

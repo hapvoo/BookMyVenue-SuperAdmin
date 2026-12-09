@@ -6,8 +6,8 @@ const WIDTHS = { desktop: 680, mobile: 375 }
 
 const tabBtn = (on) => ({
   fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, padding: '7px 14px', borderRadius: 999, cursor: 'pointer',
-  border: `1px solid ${on ? 'var(--navy-800)' : 'var(--border-default)'}`,
-  background: on ? 'var(--navy-800)' : 'var(--surface-card)', color: on ? '#fff' : 'var(--text-heading)',
+  border: `1px solid ${on ? 'var(--border-accent)' : 'var(--border-default)'}`,
+  background: on ? 'var(--brand-accent)' : 'var(--surface-card)', color: on ? 'var(--text-on-accent)' : 'var(--text-heading)',
 })
 
 /**

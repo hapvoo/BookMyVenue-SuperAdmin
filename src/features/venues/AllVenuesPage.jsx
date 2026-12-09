@@ -209,7 +209,7 @@ export default function AllVenuesPage() {
                   <div style={{ width: 80, height: 58, borderRadius: 10, flex: '0 0 auto', backgroundColor: 'var(--neutral-100)', backgroundImage: `url('${v.photo}')`, backgroundSize: 'cover', backgroundPosition: 'center', filter: dead ? 'grayscale(1)' : 'none' }} />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 16.5, fontWeight: 700, color: 'var(--text-heading)', lineHeight: 1.3, textDecoration: dead ? 'line-through' : 'none' }}>{v.name}</div>
-                    {v.featured && !dead && <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--red-600)' }}>★ Featured on homepage</div>}
+                    {v.featured && !dead && <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-accent)' }}>Featured on homepage</div>}
                   </div>
                 </div>
                 <div style={{ fontSize: 16 }}>{v.vendor}</div>

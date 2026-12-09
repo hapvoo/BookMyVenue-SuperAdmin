@@ -47,7 +47,7 @@ export default function ConfirmModal() {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(6,21,44,.5)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ background: 'var(--surface-card)', borderRadius: 16, boxShadow: 'var(--shadow-xl)', width: 440, maxWidth: '100%', padding: 26, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'var(--font-body)' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>{modal.title}</div>
         <div style={{ fontSize: 15.5, color: 'var(--text-body)', lineHeight: 1.5 }}>{modal.body}</div>

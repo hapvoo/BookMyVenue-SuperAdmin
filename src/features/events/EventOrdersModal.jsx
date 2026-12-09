@@ -110,7 +110,7 @@ export default function EventOrdersModal({ event, onClose }) {
     >
       <div
         style={{
-          background: '#FBF6F4', borderRadius: 18, width: '100%', maxWidth: 900,
+          background: 'var(--surface-card)', borderRadius: 18, width: '100%', maxWidth: 900,
           boxShadow: 'var(--shadow-lg, 0 18px 50px rgba(8,15,30,.28))',
           marginBottom: 24, display: 'flex', flexDirection: 'column',
         }}

@@ -45,7 +45,7 @@ export default function SubmittedState() {
           margin: '0 0 8px',
         }}
       >
-        Venue is live 🎉
+        Venue is live
       </h2>
       <p
         style={{

@@ -174,7 +174,7 @@ export default function EventPhotos({ photos, onChange, disabled }) {
                   <span
                     style={{
                       position: 'absolute', top: 6, left: 6, padding: '2px 8px',
-                      borderRadius: 999, background: 'var(--brand-accent)', color: '#fff',
+                      borderRadius: 999, background: 'var(--brand-accent)', color: 'var(--text-on-accent)',
                       fontSize: 11, fontWeight: 800, letterSpacing: '.02em',
                     }}
                   >

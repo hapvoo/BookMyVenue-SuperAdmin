@@ -1,7 +1,7 @@
 # HAPVOO — Super Admin Panel
 
 Internal admin panel for HAPVOO staff (formerly TheBookMyVenues), implemented from the **Admin Panel v2** Claude Design
-(`Admin Panel v2.dc.html`) using the original BookMyVenues Design System tokens (red `#F1252E` + navy `#06152C`,
+(`Admin Panel v2.dc.html`) using the HAPVOO design tokens (orange `#FD5001` and charcoal `#111111`,
 Plus Jakarta Sans, Lucide icons).
 
 ## Run

@@ -173,7 +173,7 @@ export default function SurprisePanel() {
 
       <div className="rv-panel">
         <div className="rv-panel-h">
-          Shows &amp; timings <span style={{ color: 'var(--brand-accent)' }}>*</span>
+          Shows &amp; timings <span style={{ color: 'var(--text-accent)' }}>*</span>
         </div>
         <div className="rv-off-note">
           The movies customers can book a surprise into. One screen plays one show at a time, so a screen and time can

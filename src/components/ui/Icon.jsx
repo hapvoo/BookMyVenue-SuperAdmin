@@ -2,7 +2,7 @@
   Archive, Bell, Briefcase, Building2, CalendarCheck, CheckCircle, ChevronsLeft, Clock,
   FileText, Image, Inbox, IndianRupee, LayoutDashboard, Menu, Plus, PlusCircle, Search, Settings, ShieldCheck, Star,
   Ticket, TrendingDown, TrendingUp, TriangleAlert, User, UserPlus, Users, Wallet, WifiOff, XCircle,
-  ChevronLeft, Lock, MapPin, Pencil, Sparkles,
+  ChevronLeft, Lock, MapPin, Pencil,
   Mail, Send,
   Tag,
   CreditCard, RotateCcw,
@@ -44,7 +44,6 @@ const ICONS = {
   'lock': Lock,
   'map-pin': MapPin,
   'pencil': Pencil,
-  'sparkles': Sparkles,
   // Email campaigns
   'mail': Mail,
   'send': Send,

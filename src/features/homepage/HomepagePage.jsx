@@ -237,8 +237,8 @@ export default function HomepagePage() {
             style={{
               fontFamily: 'var(--font-body)', fontSize: 15.5, fontWeight: 700, whiteSpace: 'nowrap',
               padding: '10px 14px', background: 'none', border: 'none', cursor: 'pointer',
-              color: tab === t.key ? 'var(--red-600)' : 'var(--text-muted)',
-              borderBottom: `3px solid ${tab === t.key ? 'var(--red-600)' : 'transparent'}`, marginBottom: -1,
+              color: tab === t.key ? 'var(--text-accent)' : 'var(--text-muted)',
+              borderBottom: `3px solid ${tab === t.key ? 'var(--text-accent)' : 'transparent'}`, marginBottom: -1,
             }}
           >
             {t.label}

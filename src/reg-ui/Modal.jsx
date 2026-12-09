@@ -75,7 +75,7 @@ export default function Modal({ open, onClose, labelledBy, children, maxWidth = 
         alignItems: 'center',
         justifyContent: 'center',
         padding: 20,
-        background: 'rgba(6,21,44,.45)',
+        background: 'var(--overlay-backdrop)',
         backdropFilter: 'blur(2px)',
       }}
       onClick={onClose}

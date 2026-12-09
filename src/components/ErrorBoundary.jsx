@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component {
           </div>
           <button
             onClick={() => window.location.reload()}
-            style={{ fontFamily: 'var(--font-body)', fontSize: 15.5, fontWeight: 700, color: '#fff', background: 'var(--brand-accent)', border: 'none', borderRadius: 12, padding: '12px 24px', cursor: 'pointer', marginTop: 6 }}
+            style={{ fontFamily: 'var(--font-body)', fontSize: 15.5, fontWeight: 700, color: 'var(--text-on-accent)', background: 'var(--brand-accent)', border: 'none', borderRadius: 12, padding: '12px 24px', cursor: 'pointer', marginTop: 6 }}
           >
             Reload panel
           </button>

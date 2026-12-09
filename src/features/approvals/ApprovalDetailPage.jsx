@@ -133,7 +133,7 @@ export default function ApprovalDetailPage() {
                 <div style={{ ...fieldLabel, marginBottom: 6 }}>Amenities</div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {(sel.amenities || []).map((am) => (
-                    <span key={am} style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-body)', background: '#F4EAE5', padding: '7px 14px', borderRadius: 999 }}>{am}</span>
+                    <span key={am} style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-body)', background: 'var(--surface-sunken)', padding: '7px 14px', borderRadius: 999 }}>{am}</span>
                   ))}
                 </div>
               </div>
@@ -184,7 +184,7 @@ export default function ApprovalDetailPage() {
                 )}
                 <Button variant="secondary" block onClick={() => setChangesOpen((o) => !o)}>Request changes</Button>
                 {changesOpen && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#F4EAE5', borderRadius: 12, padding: 14 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--surface-sunken)', borderRadius: 12, padding: 14 }}>
                     <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-heading)' }}>What should the vendor fix? (they'll see this)</div>
                     {CHANGE_REASONS.map((label) => {
                       const on = reasonsSelected.includes(label)
@@ -217,7 +217,7 @@ export default function ApprovalDetailPage() {
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 15, fontWeight: 700, color: 'var(--text-heading)' }}>Timeline</div>
             {timeline.map((t, i) => (
               <div key={i} style={{ display: 'flex', gap: 11, alignItems: 'flex-start' }}>
-                <span style={{ width: 9, height: 9, borderRadius: '50%', background: i === timeline.length - 1 ? 'var(--red-500)' : 'var(--neutral-300)', marginTop: 4, flex: '0 0 auto' }} />
+                <span style={{ width: 9, height: 9, borderRadius: '50%', background: i === timeline.length - 1 ? 'var(--brand-accent)' : 'var(--neutral-300)', marginTop: 4, flex: '0 0 auto' }} />
                 <div>
                   <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--text-heading)' }}>{t.label}</div>
                   <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>{t.time}</div>

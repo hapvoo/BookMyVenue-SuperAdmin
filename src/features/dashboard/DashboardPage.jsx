@@ -15,16 +15,15 @@ import {
 // together (backend reports/finance.py). Nothing on this page adds up booking
 // amounts itself. Seeded/demo numbers: none.
 
-// Two series, validated (dataviz validator, light surface): all checks pass.
-const SERIES = { venue: '#1F4FB8', event: '#E8590C' }
+const SERIES = { venue: 'var(--chart-venue)', event: 'var(--chart-event)' }
 
 const cardTitle = { fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700, color: 'var(--text-heading)' }
 const muted = { fontSize: 14.5, color: 'var(--text-muted)', lineHeight: 1.5 }
 
 function RangeFilter({ range, from, to, onRange, onFrom, onTo, error }) {
   const btn = (on) => ({
-    padding: '8px 13px', borderRadius: 999, border: '1px solid ' + (on ? 'var(--navy-800)' : 'var(--border-default)'),
-    background: on ? 'var(--navy-800)' : 'var(--surface-card)', color: on ? '#fff' : 'var(--text-heading)',
+    padding: '8px 13px', borderRadius: 999, border: '1px solid ' + (on ? 'var(--border-accent)' : 'var(--border-default)'),
+    background: on ? 'var(--brand-accent)' : 'var(--surface-card)', color: on ? 'var(--text-on-accent)' : 'var(--text-heading)',
     fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: 'pointer',
   })
   const input = { padding: '7px 10px', borderRadius: 10, border: '1px solid var(--border-default)', fontFamily: 'var(--font-body)', fontSize: 14 }
@@ -169,7 +168,7 @@ function Definitions({ data }) {
   const defs = data?.definitions || {}
   return (
     <div>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--red-600)', fontWeight: 700, fontSize: 14.5, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--text-accent)', fontWeight: 700, fontSize: 14.5, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
         {open ? 'Hide' : 'How these figures are counted'}
       </button>
       {open && (
@@ -234,7 +233,7 @@ export default function DashboardPage() {
       {state.status === 'error' && data && (
         <div className="card" style={{ padding: 14, color: 'var(--error-600)', fontSize: 14.5 }}>
           Could not refresh these figures ({state.error}). Showing {data.period?.label}.{' '}
-          <button type="button" onClick={() => setReload((n) => n + 1)} style={{ background: 'none', border: 'none', color: 'var(--red-600)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
+          <button type="button" onClick={() => setReload((n) => n + 1)} style={{ background: 'none', border: 'none', color: 'var(--text-accent)', fontWeight: 700, cursor: 'pointer' }}>Try again</button>
         </div>
       )}
       {!data && state.status === 'loading' && <div className="card" style={{ padding: 28, color: 'var(--text-muted)' }}>Loading figures…</div>}
@@ -300,7 +299,7 @@ export default function DashboardPage() {
               className="hover-row"
               style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 6px', borderTop: 'none', borderLeft: 'none', borderRight: 'none', borderBottom: '1px solid var(--neutral-100)', background: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', textAlign: 'left', width: '100%', borderRadius: 8 }}
             >
-              <span style={{ width: 36, height: 36, borderRadius: 9, background: '#F4EAE5', color: 'var(--navy-500)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
+              <span style={{ width: 36, height: 36, borderRadius: 9, background: 'var(--surface-sunken)', color: 'var(--navy-500)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto' }}>
                 <Icon name="clock" size={17} />
               </span>
               {/* minWidth:0 lets a long line wrap instead of growing and

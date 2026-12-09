@@ -172,7 +172,7 @@ export default function AdminLayout() {
           <>
             <span style={{ flex: '1 1 auto', whiteSpace: 'nowrap', overflow: 'hidden' }}>{it.label}</span>
             {badgeCount > 0 && (
-              <span style={{ background: 'var(--brand-accent)', color: '#fff', fontSize: 12.5, fontWeight: 800, padding: '2px 8px', borderRadius: 999 }}>{badgeCount}</span>
+              <span style={{ background: 'var(--brand-accent)', color: 'var(--text-on-accent)', fontSize: 12.5, fontWeight: 800, padding: '2px 8px', borderRadius: 999 }}>{badgeCount}</span>
             )}
           </>
         )}
@@ -182,7 +182,7 @@ export default function AdminLayout() {
 
   const navProfile = (compact) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 8px', borderTop: '1px solid rgba(255,255,255,.1)', marginTop: 6, flex: '0 0 auto' }}>
-      <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--red-500)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15, flex: '0 0 auto' }}>{admin.initials}</div>
+      <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--brand-accent)', color: 'var(--text-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15, flex: '0 0 auto' }}>{admin.initials}</div>
       {!compact && (
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 15.5, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{admin.name}</div>
@@ -232,7 +232,7 @@ export default function AdminLayout() {
       {/* Mobile slide-in nav */}
       {isMobile && navOpen && (
         <>
-          <div onClick={() => setNavOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(6,21,44,.5)', zIndex: 50 }} />
+          <div onClick={() => setNavOpen(false)} style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 50 }} />
           <aside className="admin-sidebar" style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 264, maxWidth: '85vw', background: 'var(--sidebar-bg)', zIndex: 51, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '18px 12px 16px', gap: 2, boxShadow: 'var(--shadow-xl)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 16px' }}>
               <img src="/assets/logo-sidenav.svg" alt="HAPVOO" style={{ height: 48, width: 'auto', objectFit: 'contain' }} />
@@ -272,12 +272,12 @@ export default function AdminLayout() {
           >
             <Icon name="bell" size={22} />
             {pendingCount > 0 && (
-              <span style={{ position: 'absolute', top: 2, right: 2, background: 'var(--brand-accent)', color: '#fff', fontSize: 10.5, fontWeight: 800, minWidth: 18, height: 18, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--surface-card)' }}>{pendingCount}</span>
+              <span style={{ position: 'absolute', top: 2, right: 2, background: 'var(--brand-accent)', color: 'var(--text-on-accent)', fontSize: 10.5, fontWeight: 800, minWidth: 18, height: 18, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--surface-card)' }}>{pendingCount}</span>
             )}
           </button>
 
           <div ref={menuRef} style={{ position: 'relative' }}>
-            <button onClick={() => setMenuOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: isMobile ? 6 : '6px 10px 6px 6px', borderRadius: 999, background: '#F4EAE5', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+            <button onClick={() => setMenuOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: isMobile ? 6 : '6px 10px 6px 6px', borderRadius: 999, background: 'var(--surface-sunken)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
               <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--navy-800)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 15 }}>{admin.initials}</span>
               {!isMobile && <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{admin.shortName}</span>}
             </button>
