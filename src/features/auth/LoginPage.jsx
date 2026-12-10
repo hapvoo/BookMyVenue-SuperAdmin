@@ -7,8 +7,8 @@ import Button from '../../components/ui/Button.jsx'
 import Toast from '../../components/overlays/Toast.jsx'
 
 const inputStyle = {
-  fontFamily: 'var(--font-body)', fontSize: 17, color: 'var(--text-heading)', minHeight: 52,
-  padding: '0 18px', background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 12,
+  fontFamily: 'var(--font-body)', fontSize: 16, color: 'var(--text-heading)', minHeight: 44,
+  padding: '0 12px', background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 8,
 }
 
 export default function LoginPage() {
@@ -62,34 +62,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--navy-800)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: isMobile ? 20 : 28, fontFamily: 'var(--font-body)', padding: isMobile ? 16 : 24 }}>
-      {/* The proper home-page logo (navy lettering) on a white chip so it reads
-          cleanly against the navy sign-in screen. */}
-      <div style={{ background: '#fff', borderRadius: 16, padding: isMobile ? '14px 24px' : '18px 32px', boxShadow: 'var(--shadow-lg)' }}>
-        <img src="/assets/logo-full.png" alt="HAPVOO" style={{ height: isMobile ? 48 : 62, width: 'auto', display: 'block' }} />
-      </div>
-
-      <div style={{ background: 'var(--surface-card)', borderRadius: 16, boxShadow: 'var(--shadow-lg)', padding: isMobile ? 24 : 48, width: 520, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--surface-page)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, fontFamily: 'var(--font-body)', padding: 16 }}>
+      <div className="card" style={{ padding: isMobile ? 20 : 28, width: 420, maxWidth: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <img src="/assets/logo-full.png" alt="HAPVOO" style={{ height: 38, width: 'auto', alignSelf: 'flex-start' }} />
         <div>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? 25 : 30, fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.01em' }}>Admin sign in</div>
-          <div style={{ fontSize: 15.5, color: 'var(--text-muted)', marginTop: 6 }}>For HAPVOO staff only. Vendors and customers sign in on the app.</div>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: 23, fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.01em' }}>Admin sign in</h1>
         </div>
 
         {step === 1 && (
           <>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-heading)' }}>Work email</label>
+              <label htmlFor="admin-email" style={{ fontSize: 14, fontWeight: 650, color: 'var(--text-heading)' }}>Work email</label>
               <input
-                className="bmva" type="email" placeholder="you@company.com" value={email}
+                id="admin-email" className="bmva" type="email" autoComplete="username" placeholder="you@company.com" value={email}
                 onChange={(e) => { setEmail(e.target.value); setErr('') }}
                 onKeyDown={(e) => e.key === 'Enter' && submitLogin()}
                 style={inputStyle}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-heading)' }}>Password</label>
+              <label htmlFor="admin-password" style={{ fontSize: 14, fontWeight: 650, color: 'var(--text-heading)' }}>Password</label>
               <input
-                className="bmva" type="password" placeholder="••••••••" value={password}
+                id="admin-password" className="bmva" type="password" autoComplete="current-password" value={password}
                 onChange={(e) => { setPassword(e.target.value); setErr('') }}
                 onKeyDown={(e) => e.key === 'Enter' && submitLogin()}
                 style={inputStyle}
@@ -108,9 +102,9 @@ export default function LoginPage() {
               We sent a 6-digit code to <strong style={{ color: 'var(--text-heading)' }}>{email}</strong>. Enter it to finish signing in.
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-heading)' }}>One-time code</label>
+              <label htmlFor="admin-code" style={{ fontSize: 14, fontWeight: 650, color: 'var(--text-heading)' }}>One-time code</label>
               <input
-                className="bmva" type="text" inputMode="numeric" maxLength={6} placeholder="••••••" value={otp}
+                id="admin-code" className="bmva" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp}
                 onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setErr('') }}
                 onKeyDown={(e) => e.key === 'Enter' && submitOtp()}
                 style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 700, letterSpacing: 12, textAlign: 'center', color: 'var(--text-heading)', minHeight: 62, padding: '0 16px', background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 12 }}
@@ -130,8 +124,8 @@ export default function LoginPage() {
         )}
       </div>
 
-      <div style={{ fontSize: 15, color: 'var(--navy-300)' }}>Protected area · admin actions are recorded in the audit log</div>
+      <div style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>Admin actions are recorded in the audit log.</div>
       <Toast />
-    </div>
+    </main>
   )
 }

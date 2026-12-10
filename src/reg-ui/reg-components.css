@@ -19,7 +19,7 @@
   z-index: 100;
   display: flex;
   justify-content: flex-end;
-  background: rgb(17 17 17 / 0.45);
+  background: var(--overlay-backdrop);
   backdrop-filter: blur(2px);
   animation: bmvDrawerBackdropIn 0.2s ease;
 }
@@ -477,7 +477,7 @@
   left: 12px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgb(17 17 17 / 0.72);
+  background: rgba(17, 17, 17, 0.72);
   color: #fff;
   font-size: var(--text-xs);
   font-weight: var(--fw-bold);

@@ -64,12 +64,9 @@ export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const loadTimer = useRef(null)
-  const firstRender = useRef(true)
   const menuRef = useRef(null)
 
   const basePath = '/' + (location.pathname.split('/')[1] || '')
@@ -88,13 +85,8 @@ export default function AdminLayout() {
   }, [menuOpen])
 
   useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return }
     setMenuOpen(false)
     setNavOpen(false)
-    setLoading(true)
-    clearTimeout(loadTimer.current)
-    loadTimer.current = setTimeout(() => setLoading(false), 420)
-    return () => clearTimeout(loadTimer.current)
   }, [basePath])
 
   // Mobile nav drawer: Escape closes, body scroll locked while open (ref-counted)
@@ -111,7 +103,7 @@ export default function AdminLayout() {
 
   if (!authed) return <Navigate to="/login" replace />
 
-  const isNarrow = !isMobile && (collapsed || viewportNarrow)
+  const isNarrow = !isMobile && (collapsed ?? viewportNarrow)
   const pendingCount = pendingApprovals.length
   const deletionCount = (venues || []).filter((v) => v.status === 'deletion_requested').length
   const eventCount = (pendingEvents || []).length
@@ -157,16 +149,17 @@ export default function AdminLayout() {
         className={isActive ? undefined : 'sidebar-item'}
         aria-current={isActive ? 'page' : undefined}
         style={{
-          display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 12px 0 9px',
+          display: 'flex', alignItems: 'center', justifyContent: compact ? 'center' : 'flex-start',
+          gap: 9, height: 39, padding: compact ? '0 4px 0 1px' : '0 9px 0 7px',
           border: 'none', borderLeft: `3px solid ${isActive ? 'var(--brand-accent)' : 'transparent'}`,
           background: isActive ? 'rgba(255,255,255,.1)' : 'transparent',
           color: isActive ? '#fff' : 'var(--sidebar-fg-muted)',
-          fontFamily: 'var(--font-body)', fontSize: 15, fontWeight: 600, cursor: 'pointer',
-          width: '100%', textAlign: 'left', borderRadius: '0 10px 10px 0', flex: '0 0 auto',
+          fontFamily: 'var(--font-body)', fontSize: 13.5, fontWeight: 600, cursor: 'pointer',
+          width: '100%', textAlign: 'left', borderRadius: '0 7px 7px 0', flex: '0 0 auto',
         }}
       >
         <span style={{ display: 'flex', flex: '0 0 auto' }}>
-          <Icon name={it.icon} size={20} />
+          <Icon name={it.icon} size={17} />
         </span>
         {!compact && (
           <>
@@ -182,11 +175,11 @@ export default function AdminLayout() {
 
   const navProfile = (compact) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 8px', borderTop: '1px solid rgba(255,255,255,.1)', marginTop: 6, flex: '0 0 auto' }}>
-      <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--brand-accent)', color: 'var(--text-on-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 15, flex: '0 0 auto' }}>{admin.initials}</div>
+      <div style={{ width: 32, height: 32, borderRadius: 8, background: '#323236', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 750, fontSize: 14, flex: '0 0 auto' }}>{admin.initials}</div>
       {!compact && (
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 15.5, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{admin.name}</div>
-          <div style={{ fontSize: 15.5, color: 'var(--sidebar-fg-muted)' }}>{admin.role}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{admin.name}</div>
+          <div style={{ fontSize: 12, color: 'var(--sidebar-fg-muted)' }}>{admin.role}</div>
         </div>
       )}
     </div>
@@ -196,16 +189,16 @@ export default function AdminLayout() {
     <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--surface-page)', fontFamily: 'var(--font-body)', color: 'var(--text-body)' }}>
       {/* Sidebar (desktop / tablet) */}
       {!isMobile && (
-        <aside className="admin-sidebar" style={{ width: isNarrow ? 68 : 250, flex: '0 0 auto', background: 'var(--sidebar-bg)', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '20px 12px 16px', gap: 2, transition: 'width .2s ease' }}>
+        <aside className="admin-sidebar" aria-label="Administration" style={{ width: isNarrow ? 64 : 226, flex: '0 0 auto', background: 'var(--sidebar-bg)', position: 'sticky', top: 0, height: '100dvh', overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '14px 9px 10px', gap: 2, transition: 'width .2s ease' }}>
           <button
             onClick={() => navigate('/')}
             title="HAPVOO home"
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 0 20px', minHeight: 48, background: 'none', border: 'none', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 0 12px', minHeight: 46, background: 'none', border: 'none', cursor: 'pointer' }}
           >
             {isNarrow ? (
               <img src="/apple-touch-icon.png" alt="HAPVOO" width={36} height={36} style={{ display: 'block', borderRadius: 8 }} />
             ) : (
-              <img src="/assets/logo-sidenav.svg" alt="HAPVOO" style={{ height: 60, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} />
+              <img src="/assets/logo-sidenav.svg" alt="HAPVOO" style={{ height: 45, width: 'auto', maxWidth: '100%', objectFit: 'contain' }} />
             )}
           </button>
 
@@ -214,8 +207,8 @@ export default function AdminLayout() {
           <div style={{ flex: '1 1 auto' }} />
 
           <button
-            onClick={() => setCollapsed((c) => !c)}
-            title="Collapse"
+            onClick={() => setCollapsed(!isNarrow)}
+            title={isNarrow ? 'Expand sidebar' : 'Collapse sidebar'}
             className="sidebar-item"
             style={{ display: 'flex', alignItems: 'center', gap: 12, height: 44, padding: '0 12px', border: 'none', background: 'none', color: 'var(--sidebar-fg-muted)', fontFamily: 'var(--font-body)', fontSize: 15.5, fontWeight: 600, cursor: 'pointer', borderRadius: 10 }}
           >
@@ -233,7 +226,7 @@ export default function AdminLayout() {
       {isMobile && navOpen && (
         <>
           <div onClick={() => setNavOpen(false)} style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 50 }} />
-          <aside className="admin-sidebar" style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 264, maxWidth: '85vw', background: 'var(--sidebar-bg)', zIndex: 51, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '18px 12px 16px', gap: 2, boxShadow: 'var(--shadow-xl)' }}>
+          <aside className="admin-sidebar" aria-label="Administration" style={{ position: 'fixed', top: 0, left: 0, bottom: 0, width: 244, maxWidth: '85vw', background: 'var(--sidebar-bg)', zIndex: 51, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '14px 10px 12px', gap: 2, boxShadow: 'var(--shadow-lg)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 16px' }}>
               <img src="/assets/logo-sidenav.svg" alt="HAPVOO" style={{ height: 48, width: 'auto', objectFit: 'contain' }} />
               <button onClick={() => setNavOpen(false)} aria-label="Close menu" style={{ width: 38, height: 38, borderRadius: 10, border: 'none', background: 'rgba(255,255,255,.1)', color: '#fff', cursor: 'pointer', fontSize: 17, fontWeight: 800, flex: '0 0 auto' }}>×</button>
@@ -248,7 +241,7 @@ export default function AdminLayout() {
       {/* Main column */}
       <div style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         {/* Top bar */}
-        <header style={{ display: 'flex', alignItems: 'center', gap: isMobile ? 8 : 16, minHeight: 68, padding: `10px ${isMobile ? 14 : 28}px`, flexWrap: 'wrap', background: 'var(--surface-card)', borderBottom: '1px solid var(--border-subtle)', position: 'relative', zIndex: 20 }}>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 56, padding: `6px ${isMobile ? 12 : 22}px`, background: 'var(--surface-card)', borderBottom: '1px solid var(--border-subtle)', position: 'relative', zIndex: 20 }}>
           {isMobile && (
             <button
               onClick={() => setNavOpen(true)}
@@ -261,7 +254,7 @@ export default function AdminLayout() {
           )}
           <div style={{ flex: '1 1 auto' }} />
           {!isMobile && (
-            <span style={{ fontSize: 12.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--success-700)', background: 'var(--success-50)', padding: '5px 11px', borderRadius: 999 }}>Production</span>
+            <span style={{ fontSize: 12, fontWeight: 650, color: 'var(--text-muted)' }}>Production</span>
           )}
 
           <button
@@ -277,7 +270,7 @@ export default function AdminLayout() {
           </button>
 
           <div ref={menuRef} style={{ position: 'relative' }}>
-            <button onClick={() => setMenuOpen((o) => !o)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: isMobile ? 6 : '6px 10px 6px 6px', borderRadius: 999, background: 'var(--surface-sunken)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+            <button onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Admin profile" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: isMobile ? 4 : '4px 8px 4px 4px', borderRadius: 8, background: 'var(--surface-card)', border: '1px solid var(--border-subtle)', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
               <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--navy-800)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 15 }}>{admin.initials}</span>
               {!isMobile && <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-heading)' }}>{admin.shortName}</span>}
             </button>
@@ -294,29 +287,13 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main style={{ flex: '1 1 auto', padding: isMobile ? '18px 14px 56px' : '26px 28px 60px', display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: isMobile ? 22 : 27, fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.01em' }}>{pageTitle}</div>
-          </div>
+        <main style={{ flex: '1 1 auto', padding: isMobile ? '16px 12px 42px' : '22px 22px 48px', display: 'flex', flexDirection: 'column', gap: 16, width: '100%', minWidth: 0 }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: isMobile ? 21 : 24, fontWeight: 800, color: 'var(--text-heading)', letterSpacing: '-0.02em', overflowWrap: 'anywhere' }}>{pageTitle}</h1>
           {dataStatus === 'loading' || dataStatus === 'idle'
             ? <LoadingSkeleton />
             : dataStatus === 'error'
               ? <DataErrorCard onRetry={retryLoad} />
-              : (
-                // The short shimmer between sections is drawn OVER the page,
-                // never instead of it: swapping <Outlet /> out unmounted the
-                // page right after it had started loading and mounted a fresh
-                // copy 420 ms later — every section fetched its data twice,
-                // and on the single-worker production server Email Campaigns
-                // queued its list behind its own duplicate requests and sat
-                // on "Loading campaigns…".
-                <>
-                  {loading && <LoadingSkeleton />}
-                  <div style={loading ? { display: 'none' } : { display: 'contents' }}>
-                    <Outlet />
-                  </div>
-                </>
-              )}
+              : <Outlet />}
         </main>
       </div>
 

@@ -5,23 +5,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PRIMARY_GROUPS, VENUE_TYPES, draftGroup, groupOfType, normalizeVenueType, onlyTypeOf,
-  primaryOptions, typeOptions, venueTypeLabel,
+  primaryOptions, registrationCategoryError, typeOptions, venueTypeLabel,
 } from './categories.js';
+import { addCustomSubcategory, gridItems } from './subcategories.js';
 import {
   bookablePeriods, closesNextDay, detailsFromTimings, timingsErrors, timingsFromDetails, timingsLabel,
 } from '../utils/venueTimings.js';
 
 test('the primary categories, in order — Explore and Events are not venue categories', () => {
   assert.deepEqual(primaryOptions().map((o) => o.label), ['Celebrate', 'Sports', 'Gaming', 'Resorts', 'Fitness']);
-  assert.deepEqual(primaryOptions({ others: true }).map((o) => o.value).at(-1), 'others');
   const labels = PRIMARY_GROUPS.map((g) => g.label.toLowerCase());
   assert.ok(!labels.includes('explore') && !labels.includes('events'));
 });
 
 test('old top-level options are no longer primary categories', () => {
-  const primary = primaryOptions({ others: true }).map((o) => o.label);
-  for (const old of ['Playzone', 'Playstation', 'Private Hall', 'Private Theatre', 'Open Theatre', 'Gym']) {
+  const primary = primaryOptions().map((o) => o.label);
+  for (const old of ['Playzone', 'Playstation', 'Private Hall', 'Private Theatre', 'Open Theatre', 'Gym', 'Others']) {
     assert.ok(!primary.includes(old), old);
+  }
+});
+
+test('new venues need a supported type in the selected group and every type accepts a custom subcategory', () => {
+  const legacy = { primaryCategory: 'Others', categoryGroup: 'others', customCategory: 'Rooftop Lounge' };
+  assert.ok(registrationCategoryError(legacy));
+  assert.equal(registrationCategoryError(legacy, 'Rooftop Lounge'), '');
+  assert.ok(registrationCategoryError({ primaryCategory: 'Gym', categoryGroup: 'sports' }));
+  for (const { key: categoryGroup, types } of PRIMARY_GROUPS.filter((g) => g.key !== 'others')) {
+    for (const primaryCategory of types) {
+      const details = { primaryCategory, categoryGroup };
+      assert.equal(registrationCategoryError(details), '');
+      const grid = gridItems(primaryCategory);
+      assert.ok(grid.othersTile || grid.items.some((item) => item.others));
+      const added = addCustomSubcategory(details, primaryCategory, 'Custom Activity');
+      assert.equal(added.error, '');
+      assert.deepEqual(added.details.customSubCategories, ['Custom Activity']);
+    }
   }
 });
 

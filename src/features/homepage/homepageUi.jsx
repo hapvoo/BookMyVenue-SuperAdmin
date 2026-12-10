@@ -3,9 +3,9 @@
 import Icon from '../../components/ui/Icon.jsx'
 
 export const inputStyle = {
-  fontFamily: 'var(--font-body)', fontSize: 15, color: 'var(--text-heading)', minHeight: 42,
-  padding: '0 12px', background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 11,
-  width: '100%', boxSizing: 'border-box',
+  fontFamily: 'var(--font-body)', fontSize: 14, color: 'var(--text-heading)', minHeight: 40,
+  padding: '0 10px', background: 'var(--surface-card)', border: '1px solid var(--border-default)', borderRadius: 8,
+  width: '100%', minWidth: 0, boxSizing: 'border-box',
 }
 export const textareaStyle = { ...inputStyle, minHeight: 72, padding: '10px 12px', resize: 'vertical', lineHeight: 1.5 }
 export const labelStyle = { fontSize: 14.5, fontWeight: 600, color: 'var(--text-heading)' }

@@ -101,7 +101,7 @@ export default function EventOrdersModal({ event, onClose }) {
       aria-label={`Bookings for ${event.name}`}
       style={{
         position: 'fixed', inset: 0, zIndex: 120,
-        background: 'rgba(8, 15, 30, .45)',
+        background: 'var(--overlay-backdrop)',
         display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
         padding: 'max(12px, env(safe-area-inset-top)) 12px 12px',
         overflowY: 'auto', overscrollBehavior: 'contain',
@@ -111,7 +111,7 @@ export default function EventOrdersModal({ event, onClose }) {
       <div
         style={{
           background: 'var(--surface-card)', borderRadius: 18, width: '100%', maxWidth: 900,
-          boxShadow: 'var(--shadow-lg, 0 18px 50px rgba(8,15,30,.28))',
+          boxShadow: 'var(--shadow-lg)',
           marginBottom: 24, display: 'flex', flexDirection: 'column',
         }}
       >

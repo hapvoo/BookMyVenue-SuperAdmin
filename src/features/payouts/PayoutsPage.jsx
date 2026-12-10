@@ -101,8 +101,8 @@ export default function PayoutsPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(260px,100%),340px))', gap: 14 }}>
-        <StatCard label="Total pending payouts" prefix="₹" value={dueTotal.toLocaleString('en-IN')} icon="indian-rupee" tone="warning" trendLabel={duePayouts.length ? duePayouts.length + ' vendors waiting' : 'all settled'} />
-        <StatCard label="Platform earnings" prefix="₹" value={platformEarnings.toLocaleString('en-IN')} icon="wallet" tone="navy" trendLabel={earningsNote} onClick={() => setShowFees((s) => !s)} />
+        <StatCard label="Total pending payouts" prefix="₹" value={dueTotal.toLocaleString('en-IN')} trendLabel={duePayouts.length ? duePayouts.length + ' vendors waiting' : 'all settled'} />
+        <StatCard label="Platform earnings" prefix="₹" value={platformEarnings.toLocaleString('en-IN')} trendLabel={earningsNote} onClick={() => setShowFees((s) => !s)} />
       </div>
 
       {showFees && (

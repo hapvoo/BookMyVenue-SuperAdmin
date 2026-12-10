@@ -166,7 +166,7 @@
   height: 28px;
   border-radius: 50%;
   border: none;
-  background: rgb(17 17 17 / 0.72);
+  background: rgba(17, 17, 17, 0.72);
   color: #fff;
   cursor: pointer;
   display: flex;

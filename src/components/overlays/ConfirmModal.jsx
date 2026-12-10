@@ -47,8 +47,8 @@ export default function ConfirmModal() {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ background: 'var(--surface-card)', borderRadius: 16, boxShadow: 'var(--shadow-xl)', width: 440, maxWidth: '100%', padding: 26, display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'var(--font-body)' }}>
+    <div style={{ position: 'fixed', inset: 0, background: 'var(--overlay-backdrop)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div className="card" role="dialog" aria-modal="true" aria-label={modal.title} style={{ boxShadow: 'var(--shadow-lg)', width: 440, maxWidth: '100%', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 12, fontFamily: 'var(--font-body)' }}>
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 800, color: 'var(--text-heading)' }}>{modal.title}</div>
         <div style={{ fontSize: 15.5, color: 'var(--text-body)', lineHeight: 1.5 }}>{modal.body}</div>
 

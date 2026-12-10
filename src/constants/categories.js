@@ -48,16 +48,15 @@ export const PRIMARY_GROUPS = [
   { key: 'gaming', label: 'Gaming', types: ['Playstation'] },
   { key: 'resorts', label: 'Resorts', types: ['Resort'] },
   { key: 'fitness', label: 'Fitness', types: ['Gym'] },
-  // Vendor escape hatch for a venue no category covers — the vendor types
-  // its name. Not a browse category; screens opt in with { others: true }.
+  // Historical records may still carry this category.
   { key: 'others', label: 'Others', types: [OTHERS] },
 ];
 
 const GROUP_BY_KEY = Object.fromEntries(PRIMARY_GROUPS.map((g) => [g.key, g]));
 
 /** The primary-category options a form offers. */
-export function primaryOptions({ others = false } = {}) {
-  return PRIMARY_GROUPS.filter((g) => others || g.key !== 'others').map((g) => ({ value: g.key, label: g.label }));
+export function primaryOptions() {
+  return PRIMARY_GROUPS.filter((g) => g.key !== 'others').map((g) => ({ value: g.key, label: g.label }));
 }
 
 /** The venue-type options inside one primary category ([] when it has one). */
@@ -122,6 +121,15 @@ export function draftGroup(details = {}) {
   return details.categoryGroup && GROUP_BY_KEY[details.categoryGroup]
     ? details.categoryGroup
     : groupOfType(details.primaryCategory);
+}
+
+export function registrationCategoryError(details = {}, legacyCategory = null) {
+  const { primaryCategory: type, categoryGroup: group } = details;
+  if (type === OTHERS && legacyCategory && details.customCategory?.trim() === legacyCategory
+      && (!group || group === 'others')) return '';
+  if (VENUE_TYPES[type]?.category && (!group || VENUE_TYPES[type].group === group)) return '';
+  if (!type && group === 'celebrate') return 'Select the venue type';
+  return 'Select a primary category';
 }
 
 /** Does a venue type belong to the Sports category (pitches / courts)? */

@@ -20,8 +20,8 @@ export default function KindPicker({ kind, serviceTopic, topics, onKind, onTopic
               key={key}
               style={{
                 display: 'flex', gap: 10, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 12,
-                border: `1.5px solid ${on ? 'var(--brand-600, #C2410C)' : 'var(--border-default)'}`,
-                background: on ? 'var(--brand-50, #FFF1EA)' : 'var(--surface-card, #fff)',
+                border: `1.5px solid ${on ? 'var(--brand-accent-hover)' : 'var(--border-default)'}`,
+                background: on ? 'var(--surface-sunken)' : 'var(--surface-card, #fff)',
                 cursor: disabled ? 'default' : 'pointer', minWidth: 0,
               }}
             >

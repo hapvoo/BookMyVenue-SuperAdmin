@@ -232,6 +232,10 @@ export const adminApi = {
   getHomepage: () => request('/homepage'),
   saveHomepageSections: (revision, sections) =>
     request('/homepage/sections', { method: 'PUT', body: { revision, sections } }),
+  sponsoredListings: (kind, q, { signal } = {}) =>
+    request(`/homepage/sponsored-listings?${new URLSearchParams({ kind, q })}`, { signal }),
+  saveSponsoredPlacements: (revision, placements) =>
+    request('/homepage/sponsored', { method: 'PUT', body: { revision, placements } }),
   createBanner: (fields) => request('/homepage/banners', { method: 'POST', body: fields }),
   // `expectedUpdatedAt` = the banner's updatedAt when the editor opened; the
   // server refuses (409 BANNER_CHANGED) if someone edited it since.

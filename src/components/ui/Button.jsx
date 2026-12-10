@@ -22,15 +22,16 @@ const VARIANTS = {
 }
 
 const SIZES = {
-  sm: { minHeight: 38, padding: '0 16px', fontSize: 15 },
-  md: { minHeight: 46, padding: '0 20px', fontSize: 15.5 },
+  sm: { minHeight: 36, padding: '0 12px', fontSize: 14 },
+  md: { minHeight: 42, padding: '0 16px', fontSize: 14 },
 }
 
-export default function Button({ variant = 'primary', size = 'md', block = false, disabled = false, onClick, children, style }) {
+export default function Button({ variant = 'primary', size = 'md', block = false, disabled = false, onClick, children, style, type }) {
   const v = VARIANTS[variant] || VARIANTS.primary
   const s = SIZES[size] || SIZES.md
   return (
     <button
+      type={type}
       onClick={disabled ? undefined : onClick}
       disabled={disabled}
       style={{
@@ -40,7 +41,7 @@ export default function Button({ variant = 'primary', size = 'md', block = false
         gap: 8,
         fontFamily: 'var(--font-body)',
         fontWeight: 700,
-        borderRadius: 12,
+        borderRadius: 8,
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.55 : 1,
         width: block ? '100%' : undefined,

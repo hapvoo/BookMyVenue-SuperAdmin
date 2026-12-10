@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, Select, TextField } from '@/reg-ui';
 import { OTHERS, draftGroup, onlyTypeOf, primaryOptions, typeOptions } from '@/constants/categories';
+import { useVenueDraftContext } from '../../context/VenueDraftContext';
 import {
   OTHERS_OPTION, addCustomSubcategory, gridItems, removeCustomSubcategory, subcatMapKey, supportsCustom,
   withCustomList,
@@ -135,15 +136,14 @@ function SubcategoryGrid({ type, details, shared, onToggle, onAdd, onRemove }) {
  * primary category in `categoryGroup`. The model lives in
  * constants/categories.js — shared by every registration and edit screen.
  *
- * `allowOthers` offers the "Others" escape hatch (vendor registration). A
- * draft that already uses it always keeps it on offer, so it stays editable.
  */
-export default function CategoryPanel({ allowOthers = false }) {
-  const { details, errors, set, patch, flushNow } = useDetails();
+export default function CategoryPanel() {
+  const { legacyCategory } = useVenueDraftContext();
+  const { details, errors, patch, flushNow } = useDetails();
   const { sharedFor } = useSubcategoryOptions();
   const group = draftGroup(details);
   const type = details.primaryCategory;
-  const isOthers = type === OTHERS;
+  const isLegacy = type === OTHERS && Boolean(legacyCategory);
   const types = typeOptions(group);
 
   // For "Others" the vendor types their own sub-categories — they live in the
@@ -203,11 +203,11 @@ export default function CategoryPanel({ allowOthers = false }) {
 
       <Select
         label="Primary category"
-        required
-        placeholder="Select a category"
-        options={primaryOptions({ others: allowOthers || isOthers })}
-        value={group}
-        error={errors.primaryCategory && !group ? errors.primaryCategory : undefined}
+        required={!isLegacy}
+        placeholder={isLegacy ? 'Choose a different category' : 'Select a category'}
+        options={primaryOptions()}
+        value={group === 'others' ? '' : group}
+        error={!types.length ? errors.primaryCategory : undefined}
         onChange={(e) => changeGroup(e.target.value)}
         onBlur={flushNow}
       />
@@ -227,18 +227,13 @@ export default function CategoryPanel({ allowOthers = false }) {
         </div>
       )}
 
-      {isOthers && (
+      {isLegacy && (
         <>
           <div style={{ marginTop: 18 }}>
             <TextField
               label="Category name"
-              required
-              maxLength={50}
-              placeholder="e.g. Rooftop Lounge, Banquet Garden"
-              value={details.customCategory || ''}
-              error={errors.customCategory}
-              onChange={(e) => set('customCategory', e.target.value)}
-              onBlur={flushNow}
+              readOnly
+              value={legacyCategory}
             />
           </div>
           <div style={{ marginTop: 18 }}>

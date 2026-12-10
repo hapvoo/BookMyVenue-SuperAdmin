@@ -4,6 +4,7 @@ import { useAdmin } from '../../context/AdminContext.jsx'
 import { adminApi } from '../../services/adminApi.js'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import { OTHERS } from '../../constants/categories.js'
 import { MAX_SERVICE_IMAGES, MAX_VENUE_PHOTOS } from '../../constants/venue.js'
 import { VenueDraftContext } from '../venue-registration/context/VenueDraftContext.jsx'
 import BasicInfoStep from '../venue-registration/steps/BasicInfoStep.jsx'
@@ -79,7 +80,11 @@ export default function VenueEditPage() {
 
   useEffect(() => { load() }, [load])
 
-  const errors = useMemo(() => (sections ? editErrors(sections) : null), [sections])
+  const legacyCategory = useMemo(() => {
+    const details = payload ? sectionsForEdit(payload).details : null
+    return details?.primaryCategory === OTHERS ? details.customCategory?.trim() : null
+  }, [payload])
+  const errors = useMemo(() => (sections ? editErrors(sections, legacyCategory) : null), [sections, legacyCategory])
   const dirty = sections ? JSON.stringify(sections) !== savedJson.current : false
 
   // ---- the draft-context surface the registration steps read -------------
@@ -175,6 +180,7 @@ export default function VenueEditPage() {
 
   const ctx = useMemo(() => (sections ? {
     draft: sections,
+    legacyCategory,
     setField,
     patchSection,
     flushNow: () => {},              // nothing autosaves here
@@ -189,7 +195,7 @@ export default function VenueEditPage() {
     // loads or saves (venue_edit.py refuses it) — the offering panels hide them.
     payoutEditable: false,
     adminEdit: true,
-  } : null), [sections, setField, patchSection, tab, showErrors, errors, addPhotos, removePhoto, movePhoto, makeCoverPhoto, photoError])
+  } : null), [sections, legacyCategory, setField, patchSection, tab, showErrors, errors, addPhotos, removePhoto, movePhoto, makeCoverPhoto, photoError])
 
   const locationMoved = sections && payload ? pinChanged(payload.location?.coordinates, sections.location) : false
   const locationConfirmed = locationMoved && confirmedPin === pinKey(sections.location)

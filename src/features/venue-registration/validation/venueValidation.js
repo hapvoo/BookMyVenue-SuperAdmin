@@ -9,7 +9,7 @@
  *    but additionally blocks on invalid formats, per the project rules.
  */
 
-import { draftGroup } from '../../../constants/categories.js';
+import { registrationCategoryError } from '../../../constants/categories.js';
 import { isVenueMapsLink, linkPoint } from '../steps/venuePin.js';
 import { GSTIN_RE, offeringErrors, offeringKindOf, offeringMissing } from '../offerings/model.js';
 import { timingsErrors } from '../../../utils/venueTimings.js';
@@ -93,28 +93,23 @@ export function payoutErrors(p = {}) {
  *  commission and terms with their bank details. */
 const needsTermsAgreement = (draft) => Boolean(offeringKindOf(draft?.details?.primaryCategory));
 
-export function detailsErrors(d = {}) {
+export function detailsErrors(d = {}, legacyCategory) {
+  const primaryCategory = registrationCategoryError(d, legacyCategory) || null;
   // Fitness / Resort / Big Screen Surprise: their own form and rules
   // (offerings/model.js) — no per-unit capacity or price.
   if (offeringKindOf(d.primaryCategory)) {
     return clean({
-      primaryCategory: !truthy(d.primaryCategory) ? 'Select a primary category' : null,
+      primaryCategory,
       ...timingsErrors(d),
       ...offeringErrors(d),
     });
   }
   const isPlayzone = d.primaryCategory === 'Playzone';
   const errors = {
-    // Celebrate needs its venue type (Private Hall / Private Theatre / Open
-    // Air Theatre) as well; every other category has exactly one.
-    primaryCategory: !truthy(d.primaryCategory)
-      ? (draftGroup(d) ? 'Select the venue type' : 'Select a primary category')
-      : null,
+    primaryCategory,
     // Venue Timings (every category) — open + close time, or open 24 hours.
     ...timingsErrors(d),
     // "Others" (a vendor-registered venue being edited) needs its typed name.
-    customCategory:
-      d.primaryCategory === 'Others' && !truthy(d.customCategory) ? 'Enter the category name' : null,
   };
   if (isPlayzone) {
     errors.seatingCapacity = validateWholeNumber(d.seatingCapacity, {
@@ -143,14 +138,14 @@ export function photosErrors(photos = {}) {
 }
 
 /** Inline errors for a given patch section (photos handled separately). */
-export function fieldErrors(section, data) {
+export function fieldErrors(section, data, legacyCategory) {
   switch (section) {
     case 'basics':
       return basicsErrors(data);
     case 'location':
       return locationErrors(data);
     case 'details':
-      return detailsErrors(data);
+      return detailsErrors(data, legacyCategory);
     case 'payout':
       return payoutErrors(data);
     default:
@@ -187,11 +182,10 @@ export function stepValid(stepIndex, draft) {
     case 2:
       return (draft.photos?.venuePhotos || []).length > 0;
     case 3: {
-      if (!truthy(d.primaryCategory)) return false;
+      if (registrationCategoryError(d, draft.legacyCategory)) return false;
       if (Object.keys(timingsErrors(d)).length > 0) return false;
       if (offeringKindOf(d.primaryCategory)) return Object.keys(offeringErrors(d)).length === 0;
-      if (d.primaryCategory === 'Others' && !truthy(d.customCategory)) return false;
-      const e = detailsErrors(d);
+      const e = detailsErrors(d, draft.legacyCategory);
       const capOk = isPlayzone ? !e.seatingCapacity : !e.capacity;
       // Non-Playzone pricing: the per-unit price AND at least one pricing
       // package (name + price) are required — the backend's submit gate
@@ -233,7 +227,7 @@ export function missingFor(stepIndex, draft) {
   } else if (stepIndex === 2) {
     if ((draft.photos?.venuePhotos || []).length === 0) m.push('At least one venue photo');
   } else if (stepIndex === 3) {
-    if (!truthy(d.primaryCategory)) m.push(draftGroup(d) ? 'Venue type' : 'Primary category');
+    if (registrationCategoryError(d, draft.legacyCategory)) m.push('Primary category and venue type');
     if (Object.keys(timingsErrors(d)).length > 0) m.push('Venue timings (open and close time, or Open 24 hours)');
     if (offeringKindOf(d.primaryCategory)) return [...m, ...offeringMissing(d)];
     const capMissing = isPlayzone

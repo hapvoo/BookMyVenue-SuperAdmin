@@ -128,11 +128,11 @@ export function editRequest(listingId, sections, version, { locationConfirmed = 
  * venue photo, a category and the Venue Timings are required. The server
  * checks all of it again.
  */
-export function editErrors(sections) {
+export function editErrors(sections, legacyCategory) {
   const out = {
     basics: { ...fieldErrors('basics', sections.basics) },
     location: { ...fieldErrors('location', sections.location) },
-    details: { ...fieldErrors('details', sections.details) },
+    details: { ...fieldErrors('details', sections.details, legacyCategory) },
     photos: {},
   }
   if (!str(sections.basics?.venueName).trim()) out.basics.venueName = 'Enter the venue name'

@@ -7,6 +7,7 @@ import DataErrorCard from '../../components/DataErrorCard.jsx'
 import BannersTab from './BannersTab.jsx'
 import FeaturedEventsTab from './FeaturedEventsTab.jsx'
 import FeaturedVenuesTab from './FeaturedVenuesTab.jsx'
+import SponsoredTab from './SponsoredTab.jsx'
 import { moveItem } from './bannerSpec.js'
 import { Check, Field, MoveButtons, hintStyle, inputStyle, sectionTitle } from './homepageUi.jsx'
 
@@ -14,6 +15,7 @@ const TABS = [
   { key: 'hero', label: 'Hero banners' },
   { key: 'events', label: 'Featured events' },
   { key: 'promotions', label: 'Featured promotions' },
+  { key: 'sponsored', label: 'Sponsored listings' },
   { key: 'venues', label: 'Featured venues' },
   { key: 'sections', label: 'Homepage sections' },
 ]
@@ -250,6 +252,7 @@ export default function HomepagePage() {
         {tab === 'promotions' && <BannersTab data={data} placement="promotions" run={run} />}
         {tab === 'events' && <FeaturedEventsTab data={data} run={run} />}
         {tab === 'venues' && <FeaturedVenuesTab data={data} run={run} />}
+        {tab === 'sponsored' && <SponsoredTab data={data} run={run} />}
         {tab === 'sections' && <SectionsTab data={data} run={run} />}
       </div>
     </div>

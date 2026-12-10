@@ -160,7 +160,7 @@ export default function AudiencePanel({ kind = 'promotional', audience, onChange
           {estimate.status === 'ready' && estimate.count > 0 && (
             <div>
               <button type="button" className="bmva" onClick={() => setShowList((v) => !v)} aria-expanded={showList}
-                style={{ marginTop: 4, background: 'none', border: 'none', padding: 0, color: 'var(--brand-600, #C2410C)', fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
+                style={{ marginTop: 4, background: 'none', border: 'none', padding: 0, color: 'var(--text-accent)', fontWeight: 700, cursor: 'pointer', fontSize: 14 }}>
                 {showList ? 'Hide the customers' : `See who qualifies (${n(estimate.count)})`}
               </button>
             </div>
@@ -183,7 +183,7 @@ function Eligibility({ kind, estimate, allSelected, disabled, onSelectAll, showW
   const eligible = estimate.eligibleAccounts ?? estimate.eligibleTotal
   const reasons = (estimate.ineligible || []).filter((r) => r.count > 0)
   const box = { border: '1px solid var(--border-subtle)', borderRadius: 10, padding: '8px 12px', background: 'var(--surface-card, #fff)', minWidth: 0 }
-  const link = { background: 'none', border: 'none', padding: 0, color: 'var(--brand-600, #C2410C)', fontWeight: 700, cursor: 'pointer', fontSize: 14, textAlign: 'left' }
+  const link = { background: 'none', border: 'none', padding: 0, color: 'var(--text-accent)', fontWeight: 700, cursor: 'pointer', fontSize: 14, textAlign: 'left' }
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
@@ -242,7 +242,7 @@ function ChoiceList({ label, hint, choices, picked, onChange, disabled, emptyTex
       ) : (
         <div role="group" aria-label={label} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {choices.map((c) => (
-            <label key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: `1px solid ${has(c) ? 'var(--brand-600, #C2410C)' : 'var(--border-default)'}`, background: has(c) ? 'var(--brand-50, #FFF1EA)' : 'var(--surface-card, #fff)', fontSize: 14, cursor: disabled ? 'default' : 'pointer' }}>
+            <label key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 999, border: `1px solid ${has(c) ? 'var(--brand-accent-hover)' : 'var(--border-default)'}`, background: has(c) ? 'var(--surface-sunken)' : 'var(--surface-card, #fff)', fontSize: 14, cursor: disabled ? 'default' : 'pointer' }}>
               <input type="checkbox" checked={has(c)} disabled={disabled} onChange={() => toggle(c)} />
               {c}
             </label>
