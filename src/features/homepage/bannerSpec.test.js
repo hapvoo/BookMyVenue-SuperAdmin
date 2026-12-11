@@ -10,20 +10,20 @@ const SPEC = {
   maxBytes: 5 * 1024 * 1024,
   slots: {
     desktop: {
-      recommended: { width: 2400, height: 600 }, sharpFrom: { width: 1920, height: 480 },
-      minimum: { width: 1200, height: 300 },
-      ratio: { label: '4:1', value: 4, warnMin: 3.6, warnMax: 4.4, min: 2.5, max: 6 },
+      recommended: { width: 1920, height: 640 }, sharpFrom: { width: 1920, height: 640 },
+      minimum: { width: 1200, height: 400 }, recommendedBytes: 1024 * 1024,
+      ratio: { label: '3:1', value: 3, warnMin: 2.99, warnMax: 3.01, min: 2.99, max: 3.01 },
     },
     mobile: {
       recommended: { width: 1200, height: 600 }, sharpFrom: { width: 1080, height: 540 },
-      minimum: { width: 600, height: 300 },
-      ratio: { label: '2:1', value: 2, warnMin: 1.8, warnMax: 2.3, min: 1.4, max: 3 },
+      minimum: { width: 600, height: 300 }, recommendedBytes: 500 * 1024,
+      ratio: { label: '2:1', value: 2, warnMin: 1.99, warnMax: 2.01, min: 1.99, max: 2.01 },
     },
   },
 }
 
 test('the recommended desktop image passes cleanly', () => {
-  assert.deepEqual(checkImage(SPEC, 'desktop', { width: 2400, height: 600, bytes: 900_000, type: 'image/jpeg' }), { problem: '', warnings: [] })
+  assert.deepEqual(checkImage(SPEC, 'desktop', { width: 1920, height: 640, bytes: 900_000, type: 'image/jpeg' }), { problem: '', warnings: [] })
 })
 
 test('wrong type, too big, too small and absurd shapes are blocked before upload', () => {
@@ -34,10 +34,10 @@ test('wrong type, too big, too small and absurd shapes are blocked before upload
   assert.match(checkImage(SPEC, 'mobile', { width: 3000, height: 600 }).problem, /too far/)
 })
 
-test('off-ratio or soft images upload with advice', () => {
+test('smaller correct-ratio images upload with advice', () => {
   const { problem, warnings } = checkImage(SPEC, 'desktop', { width: 1500, height: 500 })
   assert.equal(problem, '')
-  assert.equal(warnings.length, 2)
+  assert.equal(warnings.length, 1)
 })
 
 test('cover crop matches what the hero frame keeps', () => {
@@ -101,20 +101,21 @@ test('hero banner links: site pages, real https sites, or none (not clickable)',
   assert.equal(linkLabel('javascript:x'), 'Link not valid')
 })
 
-test('the preview size: full banner width at the image’s own shape, never cropped', () => {
-  // 2400×600 desktop art on a 1440px laptop (1360px banner) → 1360×340.
-  assert.deepEqual(heroDisplaySize(1360, 2400, 600), { width: 1360, height: 340, scale: 1360 / 2400 })
-  // The same art on a phone with no phone image: scaled down whole.
-  assert.equal(heroDisplaySize(358, 2400, 600).height, 90)
-  // Phone art 1200×600 → 358×179; an off-ratio 3000×1000 image keeps 3:1.
-  assert.equal(heroDisplaySize(358, 1200, 600).height, 179)
+test('previews reserve the device frame and contain old artwork without cropping', () => {
+  const desktop = heroDisplaySize(1360, 1920, 640)
+  assert.equal(desktop.width, 1360)
+  assert.equal(desktop.height, 453)
+  assert.ok(Math.abs(desktop.scale - 1360 / 1920) < 0.00001)
+  assert.equal(heroDisplaySize(358, 2400, 600, 2).height, 179)
+  assert.equal(heroDisplaySize(358, 1200, 600, 2).height, 179)
   assert.equal(heroDisplaySize(1840, 3000, 1000).height, 613)
   assert.equal(heroDisplaySize(1360, 0, 600), null)
+  assert.equal(heroDisplaySize(358, 600, 1200, 2).scale, 179 / 1200)
 })
 
-test('off-ratio images are explained as shown whole, not trimmed', () => {
-  const { warnings } = checkImage(SPEC, 'desktop', { width: 1500, height: 500 })
-  assert.match(warnings[0], /shows whole/)
-  assert.match(warnings[0], /taller than 4:1 banners/)
-  assert.doesNotMatch(warnings.join(' '), /trimmed|cut off/)
+test('both slots reject wrong ratios with actionable guidance', () => {
+  assert.match(checkImage(SPEC, 'desktop', { width: 2400, height: 600 }).problem, /1920×640/)
+  assert.match(checkImage(SPEC, 'mobile', { width: 1920, height: 640 }).problem, /1200×600/)
+  assert.deepEqual(checkImage(SPEC, 'mobile', { width: 1200, height: 600, bytes: 300_000, type: 'image/webp' }), { problem: '', warnings: [] })
+  assert.match(checkImage(SPEC, 'mobile', { width: 1200, height: 600, bytes: 900_000 }).warnings[0], /faster loading/)
 })

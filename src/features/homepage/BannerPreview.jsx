@@ -2,39 +2,33 @@ import { useState } from 'react'
 import { heroDisplaySize, linkLabel } from './bannerSpec.js'
 import ImageFrame from '../../components/ui/ImageFrame.jsx'
 import { fitCaption } from '../../utils/imageSpecs.js'
+import { inputStyle } from './homepageUi.jsx'
 
-/**
- * One screen size, drawn at a fraction of its real size, by the customer
- * site's rule (HeroCarousel, 2026-11-12): the uploaded image IS the banner —
- * the full banner width at the image's own shape, never stretched or
- * cropped, with nothing drawn over it. Phones (≤640px) show the phone image
- * when there is one, otherwise the desktop image scaled down whole.
- * `frame.width` is that screen's banner width (server imageSpec.frames).
- */
-function Frame({ frame, image, dims, phoneArt, width }) {
+/** Same fixed frames and whole-image fallback as the customer carousel. */
+function Frame({ frame, image, dims, phoneArt, phone, width }) {
   const [broken, setBroken] = useState(false)
   const [measured, setMeasured] = useState(null)
-  const known = dims?.width && dims?.height ? dims : measured
-  const size = known ? heroDisplaySize(frame.width, known.width, known.height) : null
+  const known = measured || (dims?.width && dims?.height ? dims : null)
+  const size = known ? heroDisplaySize(frame.width, known.width, known.height, phone ? 2 : 3) : null
   return (
     <figure style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div
         style={{
           width: '100%', maxWidth: width, borderRadius: 8, overflow: 'hidden', lineHeight: 0,
-          background: 'var(--neutral-100)', border: '1px solid var(--border-subtle)',
-          ...(!image || broken ? { aspectRatio: phoneArt ? '2 / 1' : '4 / 1' } : null),
+          background: 'var(--neutral-100)', boxShadow: '0 0 0 1px var(--border-subtle)',
+          aspectRatio: phone ? '2 / 1' : '3 / 1', position: 'relative',
         }}
       >
         {image && !broken && (
           <img
             src={image}
-            alt=""
+            alt={`${frame.label} banner preview`}
             onError={() => setBroken(true)}
             onLoad={(e) => {
               const { naturalWidth: w, naturalHeight: h } = e.currentTarget
               if (w > 0 && h > 0) setMeasured({ width: w, height: h })
             }}
-            style={{ display: 'block', width: '100%', height: 'auto' }}
+            style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
           />
         )}
       </div>
@@ -43,6 +37,8 @@ function Frame({ frame, image, dims, phoneArt, width }) {
         {size ? ` · shows ${size.width}×${size.height}px` : ''}
         {image && !broken ? ` · whole ${phoneArt ? 'phone' : 'desktop'} image` : ''}
         {size && image && !broken ? `, ${size.scale >= 1 ? 'enlarged' : 'scaled'} to ${Math.round(size.scale * 100)}%` : ''}
+        {known && Math.abs(known.width / known.height - (phone ? 2 : 3)) > 0.01
+          ? ' · existing artwork fits whole with plain space; replace it to fill this frame' : ''}
         {broken ? ' · this image could not be loaded' : ''}
         {size && size.scale > 1.05 ? ' — upload a larger image to stay sharp here' : ''}
       </figcaption>
@@ -83,6 +79,8 @@ function PromoCardFrame({ form }) {
  * the same rules the customer site draws (see Frame), plus where a tap goes.
  */
 export default function BannerPreview({ spec, form }) {
+  const [phoneViewport, setPhoneViewport] = useState(390)
+  const [desktopViewport, setDesktopViewport] = useState(1440)
   const frames = spec?.frames || []
   if (!frames.length) return null
   const desktopDims = form.imageWidth ? { width: form.imageWidth, height: form.imageHeight } : null
@@ -91,18 +89,33 @@ export default function BannerPreview({ spec, form }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {!form.image && <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>Upload the banner image to see it on each screen size.</div>}
       <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-heading)' }}>Tap: {linkLabel(form.ctaUrl)}</div>
-      {frames.map((frame) => {
-        const phone = frame.viewport <= 640
+      {[true, false].map((phone) => {
+        const choices = frames.filter((frame) => (frame.viewport <= (spec.mobileMaxWidth || 640)) === phone)
+          .sort((a, b) => a.viewport - b.viewport)
+        const selected = phone ? phoneViewport : desktopViewport
+        const frame = choices.find((choice) => choice.viewport === selected) || choices[0]
+        if (!frame) return null
         const phoneArt = phone && Boolean(form.imageMobile)
         return (
+          <section key={phone ? 'mobile' : 'desktop'} style={{ display: 'grid', gap: 10 }}>
+            <label style={{ display: 'grid', gap: 6, fontSize: 14, fontWeight: 700, color: 'var(--text-heading)' }}>
+              {phone ? 'Mobile preview' : 'Tablet / desktop preview'}
+              <select aria-label={phone ? 'Mobile preview width' : 'Tablet / desktop preview width'}
+                style={inputStyle} value={frame.viewport}
+                onChange={(e) => (phone ? setPhoneViewport : setDesktopViewport)(Number(e.target.value))}>
+                {choices.map((choice) => <option key={choice.viewport} value={choice.viewport}>{choice.label} · {choice.viewport}px screen</option>)}
+              </select>
+            </label>
           <Frame
-            key={`${frame.label}|${phoneArt ? form.imageMobile : form.image}`}
+            key={`${frame.viewport}|${phoneArt ? form.imageMobile : form.image}`}
             frame={frame}
             image={phoneArt ? form.imageMobile : form.image}
             dims={phoneArt ? mobileDims : desktopDims}
             phoneArt={phoneArt}
+            phone={phone}
             width={phone ? 280 : Math.min(480, frame.width / 3.2)}
           />
+          </section>
         )
       })}
       {form.featuredPromotion && <PromoCardFrame form={form} />}

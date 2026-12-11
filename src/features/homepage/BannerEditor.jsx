@@ -91,6 +91,7 @@ function Guidance({ spec, slot }) {
       <div style={hintStyle}>
         {s.usedAt}. Minimum {s.minimum.width} × {s.minimum.height} px; {s.sharpFrom.width} × {s.sharpFrom.height} px or larger stays sharp on big and high-resolution screens.
         {' '}{spec.formats.join(', ')} up to {mb(spec.maxBytes)}.
+        {s.recommendedBytes ? ` Aim for under ${Math.round(s.recommendedBytes / 1024)} KB for fast loading; compressed WebP or JPEG is recommended.` : ''}
       </div>
       <div style={hintStyle}>{s.safeZone}</div>
     </div>
@@ -109,18 +110,28 @@ function ImageSlot({ spec, slot, form, set, busy, setBusy }) {
     if (!file) return
     setProblem('')
     setWarnings([])
-    const size = await readSize(file)
-    const check = checkImage(spec, slot, { ...(size || {}), bytes: file.size, type: file.type })
-    if (check.problem) {
-      setProblem(check.problem)
-      return
-    }
     setBusy(slot)
     try {
+      // Refuse large/unsupported files before decoding; keep save disabled
+      // during dimension validation as well as the network request.
+      if (!spec.mimeTypes.includes(file.type)) {
+        setProblem(`Use a ${spec.formats.join(', ')} image.`)
+        return
+      }
+      if (file.size > spec.maxBytes) {
+        setProblem(`The upload limit is ${mb(spec.maxBytes)}. Export a compressed WebP or JPEG.`)
+        return
+      }
+      const size = await readSize(file)
+      const check = checkImage(spec, slot, { ...(size || {}), bytes: file.size, type: file.type })
+      if (check.problem) {
+        setProblem(check.problem)
+        return
+      }
       // The server re-checks format, size and dimensions before storing.
       const res = await adminApi.uploadBannerImage(file, slot)
       set({ [key]: res.url, [dimKeys[0]]: res.width, [dimKeys[1]]: res.height })
-      setWarnings(res.warnings || [])
+      setWarnings([...new Set([...check.warnings, ...(res.warnings || [])])])
     } catch (err) {
       setProblem(err.status === 502
         ? 'Image storage isn’t reachable right now (it needs the server’s Supabase settings). Try again later.'
@@ -136,11 +147,12 @@ function ImageSlot({ spec, slot, form, set, busy, setBusy }) {
       <Guidance spec={spec} slot={slot} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         {url && (
-          <img src={url} alt="" style={{ width: slot === 'mobile' ? 96 : 192, aspectRatio: slot === 'mobile' ? '2 / 1' : '4 / 1', objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border-subtle)' }} />
+          <img src={url} alt={`${spec.slots[slot].label} preview`} style={{ width: slot === 'mobile' ? 120 : 192, aspectRatio: slot === 'mobile' ? '2 / 1' : '3 / 1', objectFit: 'contain', borderRadius: 8, border: '1px solid var(--border-subtle)' }} />
         )}
         <input
           ref={input}
           type="file"
+          aria-label={spec.slots[slot].label}
           accept={spec.mimeTypes.join(',')}
           style={{ display: 'none' }}
           onChange={(e) => {
@@ -148,11 +160,11 @@ function ImageSlot({ spec, slot, form, set, busy, setBusy }) {
             e.target.value = ''
           }}
         />
-        <Button variant="secondary" size="sm" disabled={Boolean(busy)} onClick={() => input.current?.click()}>
+        <Button variant="secondary" size="sm" disabled={Boolean(busy) || (slot === 'mobile' && !form.image)} onClick={() => input.current?.click()}>
           {busy === slot ? 'Uploading…' : url ? 'Replace image' : 'Upload image'}
         </Button>
         {url && (
-          <button type="button" style={{ ...linkBtn, color: 'var(--error-600)' }} onClick={() => set(slot === 'mobile'
+          <button type="button" disabled={Boolean(busy)} style={{ ...linkBtn, color: 'var(--error-600)' }} onClick={() => set(slot === 'mobile'
             ? { imageMobile: '', imageMobileWidth: 0, imageMobileHeight: 0 }
             : { image: '', imageWidth: 0, imageHeight: 0, imageMobile: '', imageMobileWidth: 0, imageMobileHeight: 0 })}
           >
@@ -255,7 +267,7 @@ export default function BannerEditor({ spec, categories, banner, placement, othe
           <div style={{ display: 'flex', flexDirection: 'column', gap: 22, minWidth: 0 }}>
             {/* 1. Artwork */}
             <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={sectionTitle}>Banner image</div>
+              <div style={sectionTitle}>Responsive banner images</div>
               <ImageSlot spec={spec} slot="desktop" form={form} set={set} busy={busyImage} setBusy={setBusyImage} />
               {/* QA audit 2026-11-02: a hero's artwork promised "Upto 10% off
                   on your first booking" with no coupon behind it. Customers
@@ -266,16 +278,21 @@ export default function BannerEditor({ spec, categories, banner, placement, othe
                   customers can only redeem {heroEditor ? 'a code set up under Featured promotions' : 'a “% off” or “₹ off” banner’s code'} at checkout.
                 </div>
               )}
-              {form.image && <ImageSlot spec={spec} slot="mobile" form={form} set={set} busy={busyImage} setBusy={setBusyImage} />}
+              <ImageSlot spec={spec} slot="mobile" form={form} set={set} busy={busyImage} setBusy={setBusyImage} />
+              {!form.image && <div style={hintStyle}>Upload the tablet / desktop image first, then add the mobile image.</div>}
               {form.image && !form.imageMobile && (
                 <div style={hintStyle}>
-                  No phone image: phones show the desktop image scaled down whole (see the Phone preview). Upload a phone image if its words get too small there.
+                  No mobile image: the desktop artwork stays fully visible inside the 2:1 mobile frame with plain space around it. Upload 1200 × 600 px mobile artwork to fill the frame and make its text easier to read.
                 </div>
               )}
               <Field label="Image description (for screen readers)" hint={`Say what the banner says — e.g. “Diwali offer: 20% off private theatres”. ${heroEditor ? 'Optional. ' : ''}Defaults to the title.`}>
                 <input className="bmva" style={inputStyle} value={form.imageAlt} maxLength={200} onChange={(e) => set({ imageAlt: e.target.value })} />
               </Field>
             </section>
+
+            {heroEditor && <Field label="Banner title (optional)" hint="Used to identify the banner in the admin list. Not drawn over the artwork.">
+              <input className="bmva" style={inputStyle} value={form.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} />
+            </Field>}
 
             {/* 2. Words — Featured promotions cards only; a hero banner is
                 its image alone. */}
@@ -397,7 +414,7 @@ export default function BannerEditor({ spec, categories, banner, placement, othe
           {/* Live preview */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
             <div style={sectionTitle}>Preview</div>
-            <div style={hintStyle}>Exactly what each screen size shows: the whole image across the banner width, at its own shape — never stretched or cropped. Nothing is public until you publish.</div>
+            <div style={hintStyle}>Artwork previews use the homepage’s fixed 2:1 mobile and 3:1 tablet / desktop frames. Images stay whole; older artwork may leave plain space. Carousel controls appear when multiple banners are active. Save to apply your changes.</div>
             {form.showInHero ? (
               <BannerPreview spec={spec} form={form} />
             ) : (

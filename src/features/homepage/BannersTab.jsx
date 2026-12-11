@@ -92,7 +92,7 @@ export default function BannersTab({ data, placement, run }) {
         return (
           <div key={b.id} className="card" style={{ padding: 14, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
             <MoveButtons index={i} count={rows.length} onMove={move} label={bannerName(b)} />
-            <div style={{ width: 160, aspectRatio: '4 / 1', borderRadius: 8, overflow: 'hidden', background: hero ? 'var(--neutral-100)' : 'var(--navy-800)', flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
+            <div style={{ width: 160, aspectRatio: '3 / 1', borderRadius: 8, overflow: 'hidden', background: hero ? 'var(--neutral-100)' : 'var(--navy-800)', flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
               {/* Hero: the whole artwork, as customers see it (never cropped). */}
               {b.image ? <img src={b.image} alt="" style={{ width: '100%', height: '100%', objectFit: hero ? 'contain' : 'cover' }} /> : <Icon name="image" size={20} />}
             </div>

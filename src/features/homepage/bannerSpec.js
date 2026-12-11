@@ -57,17 +57,20 @@ export function checkImage(spec, slot, { width, height, bytes, type }) {
   const r = width / height
   if (r < ratio.min || r > ratio.max) {
     return {
-      problem: `This image is ${r.toFixed(2)}:1 — too far from the banner’s ${ratio.label} shape; shown whole it would be far too tall or too thin. Crop it to about ${pxs(recommended)}.`,
+      problem: `This image is ${r.toFixed(2)}:1 — too far from the banner’s ${ratio.label} shape. Re-export your design at ${pxs(recommended)} so the frame is filled without cutting off promotional text.`,
       warnings: [],
     }
   }
   const warnings = []
   const name = slot === 'mobile' ? 'phone image' : 'banner image'
   if (r < ratio.warnMin || r > ratio.warnMax) {
-    warnings.push(`The ${name} is ${width}×${height} (${r.toFixed(2)}:1); banners are designed for ${ratio.label}. It still shows whole, at its own shape, so it will be ${r < ratio.value ? 'taller' : 'shorter'} than ${ratio.label} banners in the rotation.`)
+    warnings.push(`The ${name} is ${width}×${height} (${r.toFixed(2)}:1); use ${ratio.label} artwork to fill the frame.`)
   }
   if (width < sharpFrom.width || height < sharpFrom.height) {
     warnings.push(`The ${name} is ${width}×${height}; at least ${pxs(sharpFrom)} looks sharp on large and high-resolution screens.`)
+  }
+  if (bytes > slotSpec.recommendedBytes) {
+    warnings.push(`For faster loading, aim for under ${Math.round(slotSpec.recommendedBytes / 1024)} KB using compressed WebP or JPEG.`)
   }
   return { problem: '', warnings }
 }
@@ -111,14 +114,14 @@ export function linkLabel(url) {
 
 /**
  * How big a hero banner image shows on a screen whose banner area is
- * `frameWidth` px wide: the full width, at the image's own shape (never
- * stretched or cropped) — what the customer site draws (HeroCarousel).
+ * `frameWidth` px wide: a fixed responsive frame containing the whole image.
+ * Matching artwork fills it; older artwork may have plain space around it.
  * null when the image's size is unknown.
  */
-export function heroDisplaySize(frameWidth, imageW, imageH) {
+export function heroDisplaySize(frameWidth, imageW, imageH, ratio = 3) {
   if (!(frameWidth > 0 && imageW > 0 && imageH > 0)) return null
-  const height = Math.round(frameWidth * (imageH / imageW))
-  return { width: frameWidth, height, scale: frameWidth / imageW }
+  const height = frameWidth / ratio
+  return { width: frameWidth, height: Math.round(height), scale: Math.min(frameWidth / imageW, height / imageH) }
 }
 
 /**
