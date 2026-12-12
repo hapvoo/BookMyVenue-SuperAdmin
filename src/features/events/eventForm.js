@@ -42,10 +42,7 @@ export const todayISO = () => {
 export const isBefore = (a, b) => String(a) < String(b)
 
 const EMPTY_TICKETS = [
-  // Adult and child are required by the product, so they start present
-  // rather than being something the admin discovers by failing to save.
-  { key: 'adult', label: 'Adult', price: '', seatsPerTicket: 1 },
-  { key: 'child', label: 'Child', price: '', seatsPerTicket: 1 },
+  { key: '', label: '', price: '', seatsPerTicket: 1 },
 ]
 
 /** A blank form. */
@@ -117,6 +114,7 @@ export const eventToForm = (row) => ({
       label: t.label,
       price: String(t.price ?? ''),
       seatsPerTicket: t.seatsPerTicket || 1,
+      maxPerOrder: t.maxPerOrder || 0,
       isActive: t.isActive !== false,
     }))
     : EMPTY_TICKETS.map((t) => ({ ...t })),
@@ -207,7 +205,7 @@ export function validateEvent(form, categories) {
         break
       }
       if (row.sold && capacity < row.sold) {
-        errors.dates = `${row.date} already has ${row.sold} ticket(s) sold — `
+        errors.dates = `${row.date} already has ${row.sold} admission(s) sold — `
           + 'capacity cannot go below that.'
         break
       }
@@ -215,32 +213,34 @@ export function validateEvent(form, categories) {
   }
 
   // --- ticket types ---
-  const types = (Array.isArray(form.ticketTypes) ? form.ticketTypes : [])
-    .filter((t) => !isBlank(t.label) || !isBlank(t.price))
-  if (types.length === 0) {
-    errors.ticketTypes = 'Add at least the adult and child prices.'
+  const types = Array.isArray(form.ticketTypes) ? form.ticketTypes : []
+  if (!types.some((t) => t.isActive !== false)) {
+    errors.ticketTypes = 'Add at least one active ticket type.'
   } else if (types.length > MAX_TICKET_TYPES) {
     errors.ticketTypes = `At most ${MAX_TICKET_TYPES} ticket types.`
   } else {
     const keys = types.map((t) => slugKey(t.key || t.label))
-    for (const required of ['adult', 'child']) {
-      if (!keys.includes(required)) {
-        errors.ticketTypes = `Every event needs an "${required}" ticket price.`
-        break
-      }
-    }
     if (!errors.ticketTypes && new Set(keys).size !== keys.length) {
       errors.ticketTypes = 'Two ticket types have the same name.'
     }
     if (!errors.ticketTypes) {
       for (const t of types) {
         const price = Number(t.price)
-        if (!Number.isFinite(price) || price < 0) {
-          errors.ticketTypes = `${t.label || t.key} needs a price of 0 or more.`
+        if (isBlank(t.label) || !slugKey(t.key || t.label)) {
+          errors.ticketTypes = 'Enter a name for each ticket type.'
+          break
+        }
+        if (isBlank(t.price) || !Number.isInteger(price) || price < 0) {
+          errors.ticketTypes = `${t.label || t.key} needs a whole-rupee price of 0 or more.`
           break
         }
         if (price > MAX_TICKET_PRICE) {
           errors.ticketTypes = `${t.label || t.key}: price is too high.`
+          break
+        }
+        const admits = Number(t.seatsPerTicket)
+        if (isBlank(t.seatsPerTicket) || !Number.isInteger(admits) || admits < 1 || admits > 20) {
+          errors.ticketTypes = `${t.label || t.key}: Admits must be a whole number from 1 to 20.`
           break
         }
       }
@@ -308,7 +308,8 @@ export function toPayload(form, { publish = false } = {}) {
         key: slugKey(t.key || t.label),
         label: String(t.label || '').trim() || slugKey(t.key),
         price: Number(t.price || 0),
-        seatsPerTicket: Number(t.seatsPerTicket || 1),
+        seatsPerTicket: Number(t.seatsPerTicket),
+        maxPerOrder: Number(t.maxPerOrder || 0),
         isActive: t.isActive !== false,
       })),
     ...(publish ? { status: 'publish' } : {}),

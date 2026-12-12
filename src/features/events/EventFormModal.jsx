@@ -143,10 +143,6 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
     ...f, ticketTypes: f.ticketTypes.filter((_, i) => i !== index),
   }))
 
-  // Adult and child are required by the product, so their rows cannot be
-  // removed or renamed away — only re-priced.
-  const isRequiredTicket = (t) => ['adult', 'child'].includes(slugKey(t.key || t.label))
-
   const submit = async ({ publish }) => {
     setServerError('')
     const found = validateEvent(form, categoryOptions.map(({ value }) => value))
@@ -445,12 +441,11 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
 
           <Section
             title="Ticket types and prices"
-            sub="Adult and child are required. Prices are in whole rupees."
+            sub="Add at least one ticket type. Prices are in whole rupees; Admits is the number of people per ticket."
           >
             {errors.ticketTypes && <div style={fieldError}>{errors.ticketTypes}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {form.ticketTypes.map((row, index) => {
-                const locked = isRequiredTicket(row)
                 return (
                   <div
                     key={index}
@@ -465,9 +460,8 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                       <input
                         className="bmva" type="text" value={row.label}
                         placeholder="e.g. VIP"
-                        disabled={locked}
                         onChange={(e) => setTicket(index, { label: e.target.value, key: slugKey(e.target.value) })}
-                        style={{ ...input, opacity: locked ? 0.7 : 1 }}
+                        style={input}
                       />
                     </div>
                     <div style={{ flex: '1 1 120px', minWidth: 0 }}>
@@ -482,13 +476,13 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                       <label style={label}>Admits</label>
                       <input
                         className="bmva" type="number" min="1" max="20"
-                        value={row.seatsPerTicket || 1}
+                        step="1" value={row.seatsPerTicket ?? 1}
                         onChange={(e) => setTicket(index, { seatsPerTicket: e.target.value })}
                         style={input}
                       />
                     </div>
                     <Button
-                      variant="ghost" size="sm" disabled={locked}
+                      variant="ghost" size="sm"
                       onClick={() => removeTicket(index)} style={{ flex: '0 0 auto' }}
                     >
                       Remove
