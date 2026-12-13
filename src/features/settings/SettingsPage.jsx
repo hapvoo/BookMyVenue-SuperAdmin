@@ -4,6 +4,7 @@ import { useAdmin } from '../../context/AdminContext.jsx'
 import useViewport from '../../hooks/useViewport.js'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import EventConvenienceFees from './EventConvenienceFees.jsx'
 
 const inputStyle = {
   fontFamily: 'var(--font-body)', fontSize: 15, color: 'var(--text-heading)', minHeight: 44,
@@ -110,7 +111,7 @@ export default function SettingsPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <label htmlFor="platform-booking-fee" style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-heading)' }}>Platform fee (₹)</label>
             <input id="platform-booking-fee" className="bmva" type="number" min="0" value={settings.fee} onChange={(e) => markSettings({ fee: e.target.value })} style={inputStyle} />
-            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Charged per event ticket and once per venue booking.</div>
+            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Charged once per venue booking. Used per admitted person for events without an individual fee.</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <label style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--text-heading)' }}>Effective from</label>
@@ -118,6 +119,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <EventConvenienceFees padding={cardPad} />
 
       {/* Venue categories */}
       <div className="card" style={{ padding: cardPad, display: 'flex', flexDirection: 'column', gap: 14 }}>

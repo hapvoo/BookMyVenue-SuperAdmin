@@ -65,6 +65,7 @@ export const blankEvent = () => ({
   organizerPhone: '',
   contactPhone: '',
   terms: '',
+  convenienceFee: '',
   startTime: '18:00',
   endTime: '22:00',
   bookingOpensOn: '',
@@ -91,6 +92,7 @@ export const eventToForm = (row) => ({
   organizerPhone: row.organizerPhone || '',
   contactPhone: row.contactPhone || '',
   terms: row.terms || '',
+  convenienceFee: row.convenienceFee == null ? '' : String(row.convenienceFee),
   startTime: row.startTime || '18:00',
   endTime: row.endTime || '22:00',
   bookingOpensOn: row.bookingOpensOn || '',
@@ -148,6 +150,10 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 export function validateEvent(form, categories) {
   const errors = eventCategoryErrors(form, categories)
   const today = todayISO()
+  if (!isBlank(form.convenienceFee) && (!Number.isInteger(Number(form.convenienceFee))
+    || Number(form.convenienceFee) < 0 || Number(form.convenienceFee) > MAX_TICKET_PRICE)) {
+    errors.convenienceFee = 'Enter a whole-rupee fee from 0 to 1,000,000, or leave blank for the global fee.'
+  }
 
   if (isBlank(form.name)) errors.name = 'An event name is required.'
   if (isBlank(form.venueName)) {
@@ -289,6 +295,7 @@ export function toPayload(form, { publish = false } = {}) {
     organizerPhone: String(form.organizerPhone || '').trim(),
     contactPhone: String(form.contactPhone || '').trim(),
     terms: String(form.terms || '').trim(),
+    convenienceFee: isBlank(form.convenienceFee) ? null : Number(form.convenienceFee),
     startTime: form.startTime,
     endTime: form.endTime,
     bookingOpensOn: form.bookingOpensOn || null,

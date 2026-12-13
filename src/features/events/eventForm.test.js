@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import { blankEvent, eventToForm, toPayload, validateEvent } from './eventForm.js';
 
 const tickets = [{ key: 'family', label: 'Family', price: '1500', seatsPerTicket: 4 }];
+test('event fee editor preserves zero, explicit rates and global fallback', () => {
+  for (const rate of [null, 0, 15, 25, 40]) {
+    const form = eventToForm({ convenienceFee: rate });
+    assert.equal(toPayload(form).convenienceFee, rate);
+    assert.equal(validateEvent(form).convenienceFee, undefined);
+  }
+  for (const rate of ['-1', '1.5', '1000001', 'invalid']) {
+    assert.ok(validateEvent({ ...blankEvent(), convenienceFee: rate }).convenienceFee);
+  }
+});
 test('admin accepts only custom tickets and preserves purchase limits on edit', () => {
   const form = { ...blankEvent(), ticketTypes: tickets };
   assert.equal(validateEvent(form).ticketTypes, undefined);
