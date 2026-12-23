@@ -8,7 +8,7 @@ import EventPhotos from './EventPhotos.jsx'
 import VenueMapLocation from '../venue-registration/steps/VenueMapLocation.jsx'
 import '@/reg-ui/reg-components.css'
 import {
-  blankEvent, eventToForm, slugKey, todayISO, toPayload, validateEvent,
+  blankEvent, eventToForm, todayISO, toPayload, validateEvent,
 } from './eventForm.js'
 
 /**
@@ -187,7 +187,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
         background: 'var(--overlay-backdrop)',
         display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
         padding: 'max(12px, env(safe-area-inset-top)) 12px 12px',
-        overflowY: 'auto', overscrollBehavior: 'contain',
+        boxSizing: 'border-box', overflow: 'hidden',
       }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
     >
@@ -195,13 +195,13 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
         style={{
           background: 'var(--surface-card)', borderRadius: 18, width: '100%', maxWidth: 820,
           boxShadow: 'var(--shadow-lg)',
-          display: 'flex', flexDirection: 'column', marginBottom: 24,
+          display: 'flex', flexDirection: 'column', maxHeight: '100%', overflow: 'hidden',
         }}
       >
-        {/* Sticky header so Save is always reachable on a long form. */}
+        {/* The header and save controls stay outside the scrolling form. */}
         <div
           style={{
-            position: 'sticky', top: 0, zIndex: 2,
+            flexShrink: 0, zIndex: 2,
             background: 'var(--surface-card)',
             borderBottom: '1px solid var(--border-subtle)',
             borderRadius: '18px 18px 0 0',
@@ -222,7 +222,8 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
           <Button variant="ghost" size="sm" onClick={onClose}>Cancel</Button>
         </div>
 
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14,
+          minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain' }}>
           {serverError && (
             <div
               role="alert"
@@ -469,7 +470,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                       <input
                         className="bmva" type="text" value={row.label}
                         placeholder="e.g. VIP"
-                        onChange={(e) => setTicket(index, { label: e.target.value, key: slugKey(e.target.value) })}
+                        onChange={(e) => setTicket(index, { label: e.target.value })}
                         style={input}
                       />
                     </div>
@@ -490,6 +491,12 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                         style={input}
                       />
                     </div>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8,
+                      minHeight: 44, fontSize: 14, color: 'var(--text-heading)', cursor: 'pointer' }}>
+                      <input type="checkbox" checked={row.isActive !== false}
+                        onChange={(e) => setTicket(index, { isActive: e.target.checked })} />
+                      Available for booking
+                    </label>
                     <Button
                       variant="ghost" size="sm"
                       onClick={() => removeTicket(index)} style={{ flex: '0 0 auto' }}
@@ -557,10 +564,10 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
           </Section>
         </div>
 
-        {/* Sticky footer: on a phone the form is several screens long. */}
+        {/* Always visible, including when the ticket list spans many screens. */}
         <div
           style={{
-            position: 'sticky', bottom: 0, zIndex: 2,
+            flexShrink: 0, zIndex: 2,
             background: 'var(--surface-card)',
             borderTop: '1px solid var(--border-subtle)',
             borderRadius: '0 0 18px 18px',

@@ -27,3 +27,24 @@ test('admin validates every ticket name, price and admits and requires an active
   }
   assert.ok(validateEvent({ ...blankEvent(), ticketTypes: [] }).ticketTypes);
 });
+
+for (const count of [1, 8, 9, 12, 20, 35, 100]) {
+  test(`admin creates and edits ${count} ticket types without truncating settings`, () => {
+    const ticketTypes = Array.from({ length: count }, (_, i) => ({
+      key: `tier-${i}`, label: `Tier ${i}`, price: String(100 + i),
+      seatsPerTicket: i % 5 + 1, maxPerOrder: i % 4, isActive: true,
+    }));
+    const form = { ...blankEvent(), ticketTypes };
+    assert.equal(validateEvent(form).ticketTypes, undefined);
+    const payload = toPayload(form);
+    assert.equal(payload.ticketTypes.length, count);
+    const restored = eventToForm({ ...payload, id: 'event' });
+    assert.deepEqual(toPayload(restored).ticketTypes, payload.ticketTypes);
+    restored.ticketTypes[count - 1] = { ...restored.ticketTypes[count - 1], label: 'Renamed ticket', price: '999', seatsPerTicket: 3 };
+    assert.deepEqual(toPayload(restored).ticketTypes[count - 1], {
+      ...payload.ticketTypes[count - 1], label: 'Renamed ticket', price: 999, seatsPerTicket: 3,
+    });
+    assert.ok(validateEvent({ ...form, ticketTypes: [...ticketTypes, { ...ticketTypes[0] }] }).ticketTypes);
+    assert.ok(validateEvent({ ...form, ticketTypes: [...ticketTypes, { key: 'invalid', label: 'Invalid', price: '-1', seatsPerTicket: 1 }] }).ticketTypes);
+  });
+}

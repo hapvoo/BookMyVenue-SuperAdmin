@@ -16,7 +16,6 @@ import { eventCategoryErrors, eventCategoryPayload } from '../../constants/event
 
 // Mirrors events/writes.py.
 export const MAX_DATES = 60
-export const MAX_TICKET_TYPES = 8
 export const MAX_CAPACITY = 100000
 export const MAX_TICKET_PRICE = 1000000
 export const MAX_PHOTOS = 8          // matches MAX_GALLERY in events/writes.py
@@ -222,8 +221,6 @@ export function validateEvent(form, categories) {
   const types = Array.isArray(form.ticketTypes) ? form.ticketTypes : []
   if (!types.some((t) => t.isActive !== false)) {
     errors.ticketTypes = 'Add at least one active ticket type.'
-  } else if (types.length > MAX_TICKET_TYPES) {
-    errors.ticketTypes = `At most ${MAX_TICKET_TYPES} ticket types.`
   } else {
     const keys = types.map((t) => slugKey(t.key || t.label))
     if (!errors.ticketTypes && new Set(keys).size !== keys.length) {
