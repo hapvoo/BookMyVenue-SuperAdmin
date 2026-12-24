@@ -28,6 +28,7 @@ export const PAID_SOURCE_LABEL = {
   gateway: 'Razorpay capture time (signed webhook)',
   checkout: 'Server time of verified checkout signature',
   webhook: 'Server time the signed webhook arrived',
+  cash: 'Time venue staff recorded cash collection',
 }
 
 const UNPAID = new Set(['payment_pending', 'expired', 'failed', 'cancelled'])

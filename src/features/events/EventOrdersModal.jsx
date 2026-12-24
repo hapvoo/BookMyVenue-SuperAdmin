@@ -263,6 +263,7 @@ export default function EventOrdersModal({ event, onClose }) {
                           <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
                             <Badge status={sb.booking[0]} size="sm">{sb.booking[1]}</Badge>
                             <Badge status={sb.payment[0]} size="sm">{sb.payment[1]}</Badge>
+                            {o.method === 'cash' && <Badge status="neutral" size="sm">Cash · {o.employeeId}</Badge>}
                           </span>
                         </td>
                         <td style={{ padding: '11px 14px', width: 160 }}>

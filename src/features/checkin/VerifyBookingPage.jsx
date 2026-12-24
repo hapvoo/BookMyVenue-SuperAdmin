@@ -4,6 +4,7 @@ import { adminApi } from '../../services/adminApi.js'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
+import CameraScanner from './CameraScanner.jsx'
 
 /**
  * Verify booking — look up ANY booking ID (venue booking or event ticket)
@@ -11,10 +12,8 @@ import Icon from '../../components/ui/Icon.jsx'
  * confirmation / refund state, where is it for, and has it been checked in
  * (when, by whom).
  *
- * READ-ONLY. The super admin investigates; it never checks anyone in. Entry
- * is recorded only by the venue's own vendor in the vendor portal, and the
- * backend endpoint (POST /api/admin/check-ins/verify) has no write path at
- * all — this page could not admit a customer even if it tried.
+ * This screen verifies bookings. Vendors and assigned employees record
+ * entry in their own check-in screens.
  */
 
 // Verdict code → badge tone + short label.
@@ -137,7 +136,9 @@ function Result({ data }) {
             <Row label="Customer">{b.customerName || '—'}</Row>
             <Row label="Phone">{b.phone || '—'}</Row>
             <Row label="Amount">{inr(b.amount)}</Row>
-            <Row label="Paid online">{b.paidOnline != null ? inr(b.paidOnline) : null}</Row>
+            <Row label={b.method === 'cash' ? 'Cash collected' : 'Paid online'}>
+              {b.method === 'cash' ? inr(b.paidCash) : b.paidOnline != null ? inr(b.paidOnline) : null}
+            </Row>
             {b.dueAtVenue > 0 && <Row label="Due at venue">{inr(b.dueAtVenue)}</Row>}
             {b.method && <Row label="Method">{b.method}{b.walkIn ? ' (walk-in)' : ''}</Row>}
             <Row label="Payment ID">{b.paymentId ? <code style={{ fontFamily: 'var(--font-mono)' }}>{b.paymentId}</code> : null}</Row>
@@ -163,11 +164,12 @@ export default function VerifyBookingPage() {
   const [state, setState] = useState('idle') // idle | loading | ready | error
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [cameraOpen, setCameraOpen] = useState(false)
   const busy = useRef(false)
 
-  const verify = async (e) => {
-    e.preventDefault()
-    const id = input.trim()
+  const verify = async (e, scanned = input) => {
+    e?.preventDefault()
+    const id = scanned.trim()
     if (!id || busy.current) return
     busy.current = true
     setState('loading')
@@ -207,6 +209,7 @@ export default function VerifyBookingPage() {
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <input
             value={input}
+            disabled={cameraOpen}
             onChange={(e) => setInput(e.target.value)}
             placeholder="e.g. K7M2QX or a ticket QR"
             aria-label="Booking ID or ticket QR"
@@ -219,11 +222,23 @@ export default function VerifyBookingPage() {
               color: 'var(--text-heading)', background: 'var(--surface-card)',
             }}
           />
-          <Button disabled={!input.trim() || state === 'loading'}>
+          <Button disabled={!input.trim() || state === 'loading' || cameraOpen}>
             <Icon name="search" size={18} />
             {state === 'loading' ? 'Verifying…' : 'Verify'}
           </Button>
         </div>
+        {cameraOpen ? <CameraScanner onClose={() => setCameraOpen(false)} onScan={(value) => {
+          setCameraOpen(false)
+          setInput(value)
+          verify(null, value)
+        }} /> : (
+          <div>
+            <Button type="button" variant="secondary" disabled={state === 'loading'}
+              onClick={() => { setState('idle'); setCameraOpen(true) }}>
+              Scan QR Code
+            </Button>
+          </div>
+        )}
       </form>
 
       {state === 'error' && (

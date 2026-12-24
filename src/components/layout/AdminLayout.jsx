@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { key: 'deletion-requests', path: '/deletion-requests', label: 'Deletion requests', icon: 'inbox', badge: 'deletions' },
   { key: 'vendors', path: '/vendors', label: 'Vendors', icon: 'briefcase' },
   { key: 'users', path: '/users', label: 'Users', icon: 'users' },
+  { key: 'employees', path: '/employees', label: 'Employees', icon: 'users' },
   { key: 'bookings', path: '/bookings', label: 'Bookings', icon: 'calendar-check' },
   { key: 'verify-booking', path: '/verify-booking', label: 'Verify booking', icon: 'shield-check' },
   { key: 'events', path: '/events', label: 'Events', icon: 'ticket', badge: 'events' },
@@ -39,6 +40,7 @@ const TITLES = {
   '/deletion-requests': 'Deletion requests',
   '/settings': 'Platform settings', '/audit': 'Audit log', '/homepage': 'Homepage content',
   '/campaigns': 'Email campaigns',
+  '/employees': 'Employee management',
   '/subcategories': 'Sub-categories',
   '/data-review': 'Data review (test records)',
 }

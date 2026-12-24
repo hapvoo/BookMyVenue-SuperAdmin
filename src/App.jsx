@@ -17,6 +17,7 @@ import VendorEditPage from './features/vendors/VendorEditPage.jsx'
 import UsersPage from './features/users/UsersPage.jsx'
 import BookingsPage from './features/bookings/BookingsPage.jsx'
 import VerifyBookingPage from './features/checkin/VerifyBookingPage.jsx'
+import EmployeesPage from './features/employees/EmployeesPage.jsx'
 import EventsPage from './features/events/EventsPage.jsx'
 import PayoutsPage from './features/payouts/PayoutsPage.jsx'
 import RefundsPage from './features/refunds/RefundsPage.jsx'
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/vendors" element={<VendorsPage />} />
           <Route path="/vendors/:vendorId/edit" element={<VendorEditPage />} />
           <Route path="/users" element={<UsersPage />} />
+          <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/verify-booking" element={<VerifyBookingPage />} />
           <Route path="/events" element={<EventsPage />} />

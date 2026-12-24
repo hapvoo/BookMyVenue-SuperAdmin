@@ -223,6 +223,20 @@ export const adminApi = {
   // the ID stays out of URLs/access logs. -> { found, code, title, message,
   // eligibleToday, booking }
   verifyBooking: (bookingId) => request('/check-ins/verify', { method: 'POST', body: { bookingId } }),
+  listEmployees: (query) => request('/employees?' + new URLSearchParams(query)),
+  inviteEmployee: (phone) => request('/employees', { method: 'POST', body: { phone } }),
+  employee: (id) => request('/employees/' + id),
+  employeePhoto: (id) => request('/employees/' + id + '/photo', { blob: true }),
+  updateEmployee: (id, body) => request('/employees/' + id, { method: 'PATCH', body }),
+  eventEmployees: (event) => request('/employees/events/' + event),
+  assignEmployee: (employee, event) => request('/employees/' + employee + '/assignments/' + event,
+    { method: 'PUT', body: {} }),
+  unassignEmployee: (employee, event) => request('/employees/' + employee + '/assignments/' + event,
+    { method: 'DELETE' }),
+  replaceEmployee: (event, fromEmployeeId, toEmployeeId) => request('/employees/events/' + event,
+    { method: 'PATCH', body: { fromEmployeeId, toEmployeeId } }),
+  employeeSales: (query) => request('/employees/sales?' + new URLSearchParams(query)),
+  employeeCheckIns: (query) => request('/employees/check-ins?' + new URLSearchParams(query)),
   // ---------- Explore homepage (Homepage page) ----------
   // Every write answers with the WHOLE page payload (incl. the new
   // `revision`), so the page always shows what the server now holds. Writes

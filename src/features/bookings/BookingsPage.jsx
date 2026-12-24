@@ -143,7 +143,7 @@ export default function BookingsPage() {
   const rowFee = (b) => '₹' + (b.fee != null && Number.isFinite(Number(b.fee)) ? Number(b.fee) : Number(settings?.fee) || 20)
   // Friendly payment-method label. "venue" = customer pays the FULL amount at
   // the venue (its platform fee is recovered from the vendor's weekly payout).
-  const METHOD_LABELS = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', venue: 'Pay at venue', 'walk-in': 'Walk-in', online: 'Online' }
+  const METHOD_LABELS = { upi: 'UPI', card: 'Card', netbanking: 'Net banking', venue: 'Pay at venue', 'walk-in': 'Walk-in', online: 'Online', cash: 'Cash' }
   const methodLabel = (m) => METHOD_LABELS[String(m || '').toLowerCase()] || m || '—'
   const atVenue = (b) => String(b.method || '').toLowerCase() === 'venue'
   // Part payment: only `payNow` was captured online; the rest is due at the venue.
