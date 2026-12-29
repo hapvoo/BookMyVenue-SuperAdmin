@@ -3,14 +3,11 @@ import assert from 'node:assert/strict';
 import { blankEvent, eventToForm, toPayload, validateEvent } from './eventForm.js';
 
 const tickets = [{ key: 'family', label: 'Family', price: '1500', seatsPerTicket: 4 }];
-test('event fee editor preserves zero, explicit rates and global fallback', () => {
-  for (const rate of [null, 0, 15, 25, 40]) {
-    const form = eventToForm({ convenienceFee: rate });
-    assert.equal(toPayload(form).convenienceFee, rate);
-    assert.equal(validateEvent(form).convenienceFee, undefined);
-  }
-  for (const rate of ['-1', '1.5', '1000001', 'invalid']) {
-    assert.ok(validateEvent({ ...blankEvent(), convenienceFee: rate }).convenienceFee);
+test('event content edits do not overwrite fees managed in Platform Settings', () => {
+  for (const form of [blankEvent(), eventToForm({ convenienceFee: 25, convenienceFeePercent: '5.50' })]) {
+    const payload = toPayload(form);
+    assert.equal('convenienceFee' in payload, false);
+    assert.equal('convenienceFeePercent' in payload, false);
   }
 });
 test('admin accepts only custom tickets and preserves purchase limits on edit', () => {

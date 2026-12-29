@@ -248,12 +248,7 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
           )}
 
           <Section title="Event Convenience Fee">
-            <Field title="Fee per admitted person (₹)" htmlFor="event-convenience-fee" error={errors.convenienceFee}
-              hint="Leave blank to use the global platform fee. Enter 0 for no convenience fee. Applies to new orders only.">
-              <input id="event-convenience-fee" className="bmva" type="number" min="0" max="1000000" step="1"
-                value={form.convenienceFee} onChange={(e) => set('convenienceFee', e.target.value)}
-                style={errors.convenienceFee ? errorInput : input} />
-            </Field>
+            <p style={{ margin: 0 }}>Manage the event convenience fee in Platform Settings after saving the event.</p>
           </Section>
 
           <Section title="About the event">
