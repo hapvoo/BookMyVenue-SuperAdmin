@@ -111,18 +111,11 @@ export function detailFromDraft(basics = {}, location = {}, details = {}, photos
     // The vendor's "customers must choose a package" switch (same as the
     // customer app's vendor portal) — kept through an admin edit.
     packageRequired: Boolean(details.packageRequired) && (details.packages || []).some((p) => p?.label?.trim() || p?.price),
-    offers: (details.offers || [])
-      .filter((o) => (o?.value != null && String(o.value).trim() !== '') && (o?.title?.trim() || o?.code?.trim()))
-      .map((o) => ({
-        title: o.title?.trim() || '',
-        code: (o.code || '').trim().toUpperCase(),
-        type: o.type === 'flat' ? 'flat' : 'percent',
-        value: String(o.value ?? ''),
-        minAmount: String(o.minAmount ?? ''),
-        maxDiscount: String(o.maxDiscount ?? ''),
-        perUserLimit: String(o.perUserLimit ?? ''),
-        expiry: (o.expiry || '').trim(),
-      })),
+    offers: (details.offers || []).map(o => ({
+      ...o,
+      title: String(o.title || '').trim(),
+      code: String(o.code || '').trim().toUpperCase(),
+    })),
     sports: isPlayzone
       ? selectedSports(details).map((s) => {
           const cfg = details.sportConfig?.[s] || {}

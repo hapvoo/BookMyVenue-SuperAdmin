@@ -48,7 +48,7 @@ export default function PayoutsPage() {
   // wrongly read as a negative balance on a heavy-promo week. Venue-funded
   // offers cost the platform nothing.
   const promoSpend = bookings.reduce(
-    (s, b) => (keepsMoney(b) && b.offer?.source === 'platform' ? s + (Number(b.discountAmount) || 0) : s),
+    (s, b) => keepsMoney(b) ? s + (b.offer?.platformDiscount != null ? Number(b.offer.platformDiscount) || 0 : b.offer?.source === 'platform' ? Number(b.discountAmount) || 0 : 0) : s,
     0,
   )
   const splitVenue = (name) => {

@@ -107,6 +107,9 @@ async function send(path, { method, body, form, blob, signal }) {
 }
 
 export const adminApi = {
+  getOfferTargets: () => request('/offer-targets'),
+  getOfferTarget: (kind, id) => request(`/offer-targets/${kind}/${id}`),
+  saveOfferTarget: (kind, id, body) => request(`/offer-targets/${kind}/${id}`, { method: 'PATCH', body }),
   // ---------- auth ----------
   login: ({ email, password }) => request('/auth/login', { method: 'POST', body: { email, password } }),
   verifyOtp: ({ email, otp }) => request('/auth/verify-otp', { method: 'POST', body: { email, otp } }),

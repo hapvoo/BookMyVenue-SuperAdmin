@@ -19,6 +19,7 @@ import BookingsPage from './features/bookings/BookingsPage.jsx'
 import VerifyBookingPage from './features/checkin/VerifyBookingPage.jsx'
 import EmployeesPage from './features/employees/EmployeesPage.jsx'
 import EventsPage from './features/events/EventsPage.jsx'
+import OfferManagement from './features/events/OfferManagement.jsx'
 import PayoutsPage from './features/payouts/PayoutsPage.jsx'
 import RefundsPage from './features/refunds/RefundsPage.jsx'
 import ReviewsPage from './features/reviews/ReviewsPage.jsx'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/verify-booking" element={<VerifyBookingPage />} />
           <Route path="/events" element={<EventsPage />} />
+          <Route path="/offers" element={<OfferManagement />} />
           <Route path="/payouts" element={<PayoutsPage />} />
           <Route path="/refunds" element={<RefundsPage />} />
           <Route path="/reviews" element={<ReviewsPage />} />

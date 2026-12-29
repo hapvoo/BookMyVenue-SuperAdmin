@@ -24,6 +24,7 @@ const NAV_ITEMS = [
   { key: 'bookings', path: '/bookings', label: 'Bookings', icon: 'calendar-check' },
   { key: 'verify-booking', path: '/verify-booking', label: 'Verify booking', icon: 'shield-check' },
   { key: 'events', path: '/events', label: 'Events', icon: 'ticket', badge: 'events' },
+  { key: 'offers', path: '/offers', label: 'Offer management', icon: 'ticket' },
   { key: 'payouts', path: '/payouts', label: 'Payouts', icon: 'wallet' },
   { key: 'refunds', path: '/refunds', label: 'Refunds', icon: 'inbox' },
   { key: 'reviews', path: '/reviews', label: 'Reviews', icon: 'star' },
@@ -36,7 +37,7 @@ const NAV_ITEMS = [
 
 const TITLES = {
   '/': 'Dashboard', '/register-venue': 'Register a venue', '/approvals': 'Venue approvals', '/venues': 'Live venues', '/all-venues': 'All venues', '/vendors': 'Vendors',
-  '/users': 'Users', '/bookings': 'Bookings', '/verify-booking': 'Verify booking', '/events': 'Events', '/payouts': 'Payouts', '/refunds': 'Refunds', '/reviews': 'Reviews moderation',
+  '/users': 'Users', '/bookings': 'Bookings', '/verify-booking': 'Verify booking', '/events': 'Events', '/offers': 'Offer management', '/payouts': 'Payouts', '/refunds': 'Refunds', '/reviews': 'Reviews moderation',
   '/deletion-requests': 'Deletion requests',
   '/settings': 'Platform settings', '/audit': 'Audit log', '/homepage': 'Homepage content',
   '/campaigns': 'Email campaigns',

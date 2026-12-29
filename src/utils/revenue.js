@@ -39,7 +39,7 @@ export const platformFeeOf = (b, fallbackFee = 20) => {
 export const vendorTake = (b, fallbackFee = 20) => {
   const amount = Number(b?.amountNum) || 0
   if (!amount) return 0
-  const promoTopUp = b?.offer?.source === 'platform' ? Number(b?.discountAmount) || 0 : 0
+  const promoTopUp = b?.offer?.platformDiscount != null ? Number(b.offer.platformDiscount) || 0 : b?.offer?.source === 'platform' ? Number(b?.discountAmount) || 0 : 0
   return Math.max(0, amount + promoTopUp - platformFeeOf(b, fallbackFee))
 }
 

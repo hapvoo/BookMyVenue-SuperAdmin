@@ -283,12 +283,12 @@ function Reports({ events, checkIns }) {
       <Summary title="By event" rows={data.byEvent} />
       <Summary title="Daily sales (IST)" rows={data.byDay} />
       <details><summary>By ticket type</summary><Table headers={['Event', 'Type', 'Price', 'Tickets', 'Subtotal']}
-        rows={data.byTicketType.map((row, index) => [index, row.eventName, row.label, inr(row.price), row.tickets, inr(row.subtotal)])} /></details>
+        rows={data.byTicketType.map((row, index) => [index, row.eventName, row.label, inr(row.price), row.freeTickets ? `${row.tickets} (${row.freeTickets} free)` : row.tickets, inr(row.subtotal)])} /></details>
       <Table headers={['Booking', 'Employee', 'Event', 'Ticket types', 'Quantity', 'Payment', 'Cash collected', 'Booked (IST)', 'Check-in']}
         rows={data.results.map((row) => [
           row.id, row.id, row.employeeName + ' · ' + row.employeeId, row.eventName,
           row.items.map((item) => item.qty + ' × ' + item.label + ' @ ' + inr(item.price)).join(', '),
-          row.tickets, 'Cash', inr(row.amount), dateTime(row.createdAt), row.checkedInTickets + ' / ' + row.tickets,
+          row.freeTickets ? `${row.tickets} (${row.freeTickets} free)` : row.tickets, 'Cash', inr(row.amount), dateTime(row.createdAt), row.checkedInTickets + ' / ' + row.tickets,
         ])} />
     </>)}
     <Pager response={data} page={page} setPage={setPage} />

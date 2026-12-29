@@ -1,3 +1,4 @@
+import { validateOfferConfig } from '../../utils/offerConfig.js';
 /**
  * The admin event form's shape, validation and API payload.
  *
@@ -70,6 +71,8 @@ export const blankEvent = () => ({
   bookingOpensOn: '',
   bookingClosesOn: '',
   dates: [{ date: '', capacity: '', isAvailable: true }],
+  offers: [],
+  ticketOrder: 'custom',
   ticketTypes: EMPTY_TICKETS.map((t) => ({ ...t })),
   status: 'draft',
 })
@@ -109,9 +112,12 @@ export const eventToForm = (row) => ({
       sold: d.sold || 0,
     }))
     : [{ date: '', capacity: '', isAvailable: true }],
+  offers: row.offers || [],
+  ticketOrder: row.ticketOrder || 'custom',
   ticketTypes: (row.ticketTypes || []).length
     ? row.ticketTypes.map((t) => ({
       key: t.key,
+      ...(t.id != null ? { id: t.id } : {}),
       label: t.label,
       price: String(t.price ?? ''),
       seatsPerTicket: t.seatsPerTicket || 1,
@@ -250,6 +256,8 @@ export function validateEvent(form, categories) {
     }
   }
 
+  const offerError = validateOfferConfig(form.offers, { tickets: form.ticketTypes, admin: true });
+  if (offerError) errors.offers = offerError
   return errors
 }
 
@@ -306,10 +314,13 @@ export function toPayload(form, { publish = false } = {}) {
           capacity: Number(d.capacity),
           isAvailable: d.isAvailable !== false,
         })),
+    offers: form.offers || [],
+    ticketOrder: form.ticketOrder || 'custom',
     ticketTypes: (form.ticketTypes || [])
       .filter((t) => String(t.label || t.key || '').trim())
       .map((t) => ({
         key: slugKey(t.key || t.label),
+        ...(t.id != null ? { id: t.id } : {}),
         label: String(t.label || '').trim() || slugKey(t.key),
         price: Number(t.price || 0),
         seatsPerTicket: Number(t.seatsPerTicket),

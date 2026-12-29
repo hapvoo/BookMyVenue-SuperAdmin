@@ -1,3 +1,4 @@
+import EventOffers from './EventOffers'
 import { useEffect, useMemo, useState } from 'react'
 import { CUSTOM_EVENT_CATEGORY, DEFAULT_EVENT_CATEGORIES, eventCategoryOptions } from '../../constants/eventCategories.js'
 import { MAX_NAME } from '../../constants/subcategories.js'
@@ -139,6 +140,15 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
     ...f,
     ticketTypes: [...f.ticketTypes, { key: '', label: '', price: '', seatsPerTicket: 1 }],
   }))
+  const moveTicket = (from, to) => {
+    if (from === to || to < 0 || to >= form.ticketTypes.length) return
+    setForm((f) => {
+      const ticketTypes = [...f.ticketTypes]
+      const [ticket] = ticketTypes.splice(from, 1)
+      ticketTypes.splice(to, 0, ticket)
+      return { ...f, ticketTypes, ticketOrder: 'custom' }
+    })
+  }
   const removeTicket = (index) => setForm((f) => ({
     ...f, ticketTypes: f.ticketTypes.filter((_, i) => i !== index),
   }))
@@ -453,12 +463,33 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
             title="Ticket types and prices"
             sub="Add at least one ticket type. Prices are in whole rupees; Admits is the number of people per ticket."
           >
+            <label style={label}>Display order<select className="bmva" style={input} value={form.ticketOrder} onChange={(e) => set('ticketOrder', e.target.value)}>
+              <option value="custom">Custom</option><option value="price_asc">Price low to high</option><option value="price_desc">Price high to low</option>
+            </select></label>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <Button type="button" variant="secondary" size="sm" onClick={() => setForm(f => ({ ...f, ticketOrder: 'custom', ticketTypes: [...f.ticketTypes].sort((a, b) => (a.id ?? Number.MAX_SAFE_INTEGER) - (b.id ?? Number.MAX_SAFE_INTEGER)) }))}>Reset default order</Button>
+              <small>Drag ticket cards or use Move up / Move down to set a custom order.</small>
+            </div>
+            {form.ticketOrder !== 'custom' && <div style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+              Preview: {[...form.ticketTypes].sort((a, b) => {
+                const current = (t) => {
+                  const today = todayISO();
+                  const offer = (form.offers || []).filter(o => o.type === 'price' && o.enabled !== false && o.automatic && o.ticketKey === (t.key || t.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')) && (!o.startsOn || o.startsOn <= today) && (!o.expiresOn || o.expiresOn >= today)).sort((x, y) => Number(x.sellingPrice) - Number(y.sellingPrice))[0];
+                  return offer ? Math.min(Number(t.price), Number(offer.sellingPrice)) : Number(t.price);
+                };
+                return (form.ticketOrder === 'price_desc' ? -1 : 1) * (current(a) - current(b));
+              }).map(t => t.label || 'Unnamed ticket').join(' / ')}
+            </div>}
             {errors.ticketTypes && <div style={fieldError}>{errors.ticketTypes}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {form.ticketTypes.map((row, index) => {
                 return (
                   <div
                     key={index}
+                    draggable={form.ticketOrder === 'custom'}
+                    onDragStart={(e) => e.dataTransfer.setData('application/x-hapvoo-ticket-index', String(index))}
+                    onDragOver={(e) => { if (form.ticketOrder === 'custom') e.preventDefault() }}
+                    onDrop={(e) => { e.preventDefault(); const raw = e.dataTransfer.getData('application/x-hapvoo-ticket-index'); const from = Number(raw); if (raw && Number.isInteger(from) && from >= 0 && from < form.ticketTypes.length) moveTicket(from, index) }}
                     style={{
                       display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end',
                       background: 'var(--surface-card)', border: '1px solid var(--border-subtle)',
@@ -497,6 +528,8 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                         onChange={(e) => setTicket(index, { isActive: e.target.checked })} />
                       Available for booking
                     </label>
+                    <Button variant="ghost" size="sm" disabled={index === 0} onClick={() => moveTicket(index, index - 1)}>Move up</Button>
+                    <Button variant="ghost" size="sm" disabled={index === form.ticketTypes.length - 1} onClick={() => moveTicket(index, index + 1)}>Move down</Button>
                     <Button
                       variant="ghost" size="sm"
                       onClick={() => removeTicket(index)} style={{ flex: '0 0 auto' }}
@@ -510,6 +543,8 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
             <Button variant="secondary" size="sm" onClick={addTicket} style={{ alignSelf: 'flex-start' }}>
               <Icon name="plus" size={16} /> Add a ticket type
             </Button>
+            {errors.offers && <div style={fieldError}>{errors.offers}</div>}
+            <EventOffers admin offers={form.offers} tickets={form.ticketTypes} onChange={(value) => set('offers', value)} />
           </Section>
 
           <Section

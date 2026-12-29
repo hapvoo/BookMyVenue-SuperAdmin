@@ -43,7 +43,7 @@ export default function DetailsStep() {
         <OfferingPanel />
         {legacy && <CapacityPanel />}
         {legacy && <PricingPackagesPanel />}
-        {legacy && <OffersPanel />}
+        <OffersPanel />
         <FullDescriptionPanel />
       </div>
     );
