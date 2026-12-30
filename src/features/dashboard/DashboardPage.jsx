@@ -104,24 +104,6 @@ function BookingSources({ sources }) {
   )
 }
 
-function FeeBreakdown({ title, group, rows }) {
-  return (
-    <div className="card admin-report-card">
-      <h3 style={cardTitle}>{title}</h3>
-      {rows.length === 0 ? <p style={muted}>No successful payments in this period.</p> : (
-        <div className="admin-table-scroll" style={{ maxHeight: 320 }}>
-          <table className="admin-table" aria-label={title}>
-            <thead><tr><th>{group}</th><th>Fee earnings</th></tr></thead>
-            <tbody>{rows.map(row => (
-              <tr key={row.key}><td>{row.label}{row.source && (row.source === 'event' ? ' · Event' : ' · Venue')}</td><td>{inr(row.fees)}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  )
-}
-
 function CategoryRevenue({ data }) {
   const bars = categoryBars(data?.categories)
   return (
@@ -214,7 +196,7 @@ function Definitions({ data }) {
       </button>
       {open && (
         <ul style={{ ...muted, margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {Object.entries(defs).map(([k, text]) => <li key={k}>{text}</li>)}
+          {Object.entries(defs).filter(([k]) => k !== 'fees').map(([k, text]) => <li key={k}>{text}</li>)}
         </ul>
       )}
     </div>
@@ -299,24 +281,6 @@ export default function DashboardPage() {
           </div>
           <DailyRevenue data={data} />
           {data.bookingSources && <BookingSources sources={data.bookingSources} />}
-          {data.feeEarnings && <>
-            <h2 style={{ ...cardTitle, margin: 0 }}>HAPVOO earnings</h2>
-            <div style={grid(210)}>
-              {[
-                ['platform', 'Platform fee earnings', 'Venue bookings'],
-                ['convenience', 'Event convenience fee earnings', 'Event ticket orders'],
-                ['online', 'Online booking fee earnings', 'Share from online bookings'],
-                ['walkIn', 'Walk-in booking fee earnings', 'Share from walk-in bookings'],
-                ['total', 'Total HAPVOO fee revenue', 'Platform fees + event convenience fees'],
-              ].map(([key, label, hint]) => (
-                <StatCard key={key} label={label} value={inr(data.feeEarnings[key])} trendLabel={hint} />
-              ))}
-            </div>
-            <div style={grid(340)}>
-              <FeeBreakdown title="Fee earnings by event" group="Event" rows={data.feeEarnings.byEvent} />
-              <FeeBreakdown title="Fee earnings by category" group="Category" rows={data.categories} />
-            </div>
-          </>}
         </div>
       )}
 
