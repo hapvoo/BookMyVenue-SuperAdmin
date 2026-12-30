@@ -117,6 +117,7 @@ export const eventToForm = (row) => ({
       key: t.key,
       ...(t.id != null ? { id: t.id } : {}),
       label: t.label,
+      ...(t.description !== undefined ? { description: t.description ?? '' } : {}),
       price: String(t.price ?? ''),
       seatsPerTicket: t.seatsPerTicket || 1,
       maxPerOrder: t.maxPerOrder || 0,
@@ -241,6 +242,10 @@ export function validateEvent(form, categories) {
           errors.ticketTypes = `${t.label || t.key}: price is too high.`
           break
         }
+        if (String(t.description ?? '').length > 3000) {
+          errors.ticketTypes = `${t.label || t.key}: description must be at most 3,000 characters.`
+          break
+        }
         const admits = Number(t.seatsPerTicket)
         if (isBlank(t.seatsPerTicket) || !Number.isInteger(admits) || admits < 1 || admits > 20) {
           errors.ticketTypes = `${t.label || t.key}: Admits must be a whole number from 1 to 20.`
@@ -315,6 +320,7 @@ export function toPayload(form, { publish = false } = {}) {
         key: slugKey(t.key || t.label),
         ...(t.id != null ? { id: t.id } : {}),
         label: String(t.label || '').trim() || slugKey(t.key),
+        ...(t.description !== undefined ? { description: String(t.description ?? '').trim() } : {}),
         price: Number(t.price || 0),
         seatsPerTicket: Number(t.seatsPerTicket),
         maxPerOrder: Number(t.maxPerOrder || 0),

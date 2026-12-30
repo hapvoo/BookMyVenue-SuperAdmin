@@ -3,6 +3,18 @@ import assert from 'node:assert/strict';
 import { blankEvent, eventToForm, toPayload, validateEvent } from './eventForm.js';
 
 const tickets = [{ key: 'family', label: 'Family', price: '1500', seatsPerTicket: 4 }];
+test('admin saves multiline ticket descriptions and validates amount slabs', () => {
+  const description = 'Family entry\n• Includes four people\n- ID required';
+  const offer = { type: 'amount', ranges: [{ min: 500, max: 1000, discount: 100 }, { min: 1100, max: '', discount: 200 }] };
+  const form = { ...blankEvent(), ticketTypes: [{ ...tickets[0], description }], offers: [offer] };
+  const payload = toPayload(form);
+  assert.equal(payload.ticketTypes[0].description, description);
+  assert.equal(eventToForm(payload).ticketTypes[0].description, description);
+  assert.deepEqual(payload.offers, [offer]);
+  assert.equal(validateEvent(form).offers, undefined);
+  assert.match(validateEvent({ ...form, offers: [{ ...offer, ranges: [{ min: 500, max: 1000, discount: 100 }, { min: 1000, max: '', discount: 200 }] }] }).offers, /overlap/);
+  assert.match(validateEvent({ ...form, ticketTypes: [{ ...tickets[0], description: 'x'.repeat(3001) }] }).ticketTypes, /description/);
+});
 test('event content edits do not overwrite fees managed in Platform Settings', () => {
   for (const form of [blankEvent(), eventToForm({ convenienceFee: 25, convenienceFeePercent: '5.50' })]) {
     const payload = toPayload(form);

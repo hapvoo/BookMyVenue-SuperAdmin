@@ -21,6 +21,12 @@ export function validateOfferConfig(offers = [], { tickets = [], services, admin
       if (!ranges.length || ranges.some(r => !integer(r.min, 1, 1000) || (r.max != null && r.max !== '' && !integer(r.max, Number(r.min), 1000)) || !integer(r.percent, 1, 100))) return 'Enter valid quantity ranges and discounts from 1 to 100.';
       if (ranges.some((r, i) => i > 0 && (ranges[i - 1].max == null || ranges[i - 1].max === '' || Number(ranges[i - 1].max) >= Number(r.min)))) return 'Quantity ranges cannot overlap.';
     }
+    if (offer.type === 'amount') {
+      if (services) return 'Amount-Based Discounts are available for event tickets.';
+      const ranges = [...(offer.ranges || [])].sort((a, b) => Number(a.min) - Number(b.min));
+      if (!ranges.length || ranges.some(r => !integer(r.min, 1, 20000000) || (r.max != null && r.max !== '' && !integer(r.max, Number(r.min), 20000000)) || !integer(r.discount, 1, Number(r.min)))) return 'Enter valid purchase amount ranges and a positive discount no greater than the range minimum.';
+      if (ranges.some((r, i) => i > 0 && (ranges[i - 1].max == null || ranges[i - 1].max === '' || Number(ranges[i - 1].max) >= Number(r.min)))) return 'Amount ranges cannot overlap.';
+    }
     if (offer.type === 'price') {
       if (!integer(offer.sellingPrice, 0)) return 'Enter a valid discounted selling price.';
       const service = services?.find(s => s.key === offer.serviceKey) || (services?.length === 1 ? services[0] : null);
@@ -33,7 +39,7 @@ export function validateOfferConfig(offers = [], { tickets = [], services, admin
   return '';
 }
 
-export const OFFER_LABELS = { percent: 'Percentage discount', flat: 'Fixed amount discount', bogo: 'Buy X Get Y Free', quantity: 'Quantity-based discounts', price: 'Slashed price / Early Bird' };
+export const OFFER_LABELS = { percent: 'Percentage discount', flat: 'Fixed amount discount', bogo: 'Buy X Get Y Free', quantity: 'Quantity-based discounts', price: 'Slashed price / Early Bird', amount: 'Amount-Based Discounts' };
 
 export const blankOffer = () => ({ title: '', type: 'percent', ticketKey: '', serviceKey: '', enabled: true, automatic: true,
   code: '', startsOn: '', expiresOn: '', startsAt: '', expiresAt: '', redemptionLimit: '', ticketLimit: '', perUserLimit: '',
@@ -43,6 +49,10 @@ export const blankOffer = () => ({ title: '', type: 'percent', ticketKey: '', se
 export function benefit(offer) {
   if (offer.type === 'bogo') return `Buy ${offer.buy} Get ${offer.free} Free${offer.repeatable === false ? ' (once per booking)' : ''}`;
   if (offer.type === 'quantity') return (offer.ranges || []).map(b => `${b.min}${b.max == null || b.max === '' ? '+' : `-${b.max}`} units: ${b.percent}% OFF`).join(' | ');
+  if (offer.type === 'amount') {
+    const rupees = value => `₹${value == null || value === '' ? '' : Number(value).toLocaleString('en-IN')}`;
+    return (offer.ranges || []).map(b => `${rupees(b.min)}${b.max == null || b.max === '' ? '+' : `–${rupees(b.max)}`}: ${rupees(b.discount)} OFF`).join(' | ');
+  }
   if (offer.type === 'price') return `${offer.title || 'Early Bird'} - \u20b9${offer.sellingPrice ?? ''}`;
   if (offer.type === 'flat') return `\u20b9${offer.value} OFF`;
   return `${offer.percent ?? offer.value ?? ''}% OFF`;

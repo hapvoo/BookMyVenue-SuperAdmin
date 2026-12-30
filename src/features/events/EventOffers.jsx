@@ -35,8 +35,17 @@ export default function EventOffers({ offers = [], tickets = [], services, onCha
         return <fieldset key={offer.id || index} style={{ border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 14, display: 'grid', gap: 12, minWidth: 0 }}>
           <legend style={{ fontWeight: 700 }}>{offer.title || (offer.source === 'vendor' ? 'Vendor-funded offer' : admin ? 'HAPVOO-funded offer' : 'Offer')}</legend>
           <div style={grid}>
-            <label style={field}>Type<select style={entry} value={offer.type} onChange={e => change(index, { type: e.target.value })}>
-              {Object.entries(OFFER_LABELS).filter(([key]) => (key !== 'flat' || listing) && (admission || !['bogo', 'quantity'].includes(key))).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            <label style={field}>Type<select style={entry} value={offer.type} onChange={e => {
+              const type = e.target.value;
+              const patch = { type };
+              if (type === 'amount') {
+                patch.ranges = [{ min: 500, max: 1000, discount: 100 }];
+                patch.maxDiscount = '';
+              }
+              if (type === 'quantity' && !(offer.ranges || []).every(r => r.percent != null)) patch.ranges = [{ min: 1, max: 5, percent: 5 }];
+              change(index, patch);
+            }}>
+              {Object.entries(OFFER_LABELS).filter(([key]) => (key !== 'flat' || listing) && (key !== 'amount' || !listing) && (admission || !['bogo', 'quantity'].includes(key))).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select></label>
             {listing && <label style={field}>Service<select style={entry} value={offer.serviceKey || ''} onChange={e => change(index, { serviceKey: e.target.value, ticketKey: '', freeTicketKey: '' })}>
               <option value="">All applicable services</option>{services.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -58,7 +67,7 @@ export default function EventOffers({ offers = [], tickets = [], services, onCha
             {admin && input(offer, index, 'priority', 'Priority (higher applies first)', 'number', { min: 0, max: 1000 })}
             {offer.type === 'percent' && input(offer, index, 'percent', 'Discount (%)', 'number', { min: 1, max: 100 })}
             {offer.type === 'flat' && input(offer, index, 'value', 'Amount off (\u20b9)', 'number', { min: 1 })}
-            {offer.type === 'percent' && input(offer, index, 'maxDiscount', 'Maximum discount (optional)', 'number', { min: 0 })}
+            {['percent', 'amount'].includes(offer.type) && input(offer, index, 'maxDiscount', 'Maximum discount (optional)', 'number', { min: 0 })}
             {offer.type === 'bogo' && <>
               {input(offer, index, 'buy', 'Paid quantity', 'number', { min: 1, max: 1000 })}
               {input(offer, index, 'free', 'Free quantity', 'number', { min: 1, max: 1000 })}
@@ -74,13 +83,14 @@ export default function EventOffers({ offers = [], tickets = [], services, onCha
           </div>
           {offer.type === 'bogo' && toggle(offer, index, 'repeatable', 'Repeat for each eligible group', true)}
           {offer.type === 'price' && (admin ? toggle(offer, index, 'allowStacking', 'Allow one additional promotion on this reduced selling price') : offer.allowStacking && <small style={muted}>Super Admin has approved one additional promotion for this price.</small>)}
-          {offer.type === 'quantity' && <div style={{ display: 'grid', gap: 8 }}>
+          {['quantity', 'amount'].includes(offer.type) && <div style={{ display: 'grid', gap: 8 }}>
+            {offer.type === 'amount' && <small style={muted}>The matching range applies a fixed discount to the selected ticket categories' subtotal before convenience fees. Leave the maximum blank for an open-ended range.</small>}
             {(offer.ranges || []).map((band, bandIndex) => <div key={bandIndex} style={grid}>
-              {Object.entries({ min: 'From quantity', max: 'To quantity (blank = unlimited)', percent: 'Discount (%)' }).map(([key, label]) => <label key={key} style={field}>{label}<input style={entry} type="number" min={1} max={key === 'percent' ? 100 : 1000} value={band[key] ?? ''}
+              {Object.entries(offer.type === 'amount' ? { min: 'From amount (₹)', max: 'To amount (₹, blank = unlimited)', discount: 'Discount (₹)' } : { min: 'From quantity', max: 'To quantity (blank = unlimited)', percent: 'Discount (%)' }).map(([key, label]) => <label key={key} style={field}>{label}<input style={entry} type="number" min={1} step={1} max={offer.type === 'amount' ? 20000000 : key === 'percent' ? 100 : 1000} value={band[key] ?? ''}
                 onChange={e => change(index, { ranges: offer.ranges.map((r, i) => i === bandIndex ? { ...r, [key]: e.target.value } : r) })} /></label>)}
               <Button type="button" variant="ghost" size="sm" onClick={() => change(index, { ranges: offer.ranges.filter((_, i) => i !== bandIndex) })}>Remove range</Button>
             </div>)}
-            <Button type="button" variant="secondary" size="sm" onClick={() => change(index, { ranges: [...(offer.ranges || []), { min: 6, max: 10, percent: 10 }] })}>Add range</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => change(index, { ranges: [...(offer.ranges || []), offer.type === 'amount' ? { min: '', max: '', discount: '' } : { min: 6, max: 10, percent: 10 }] })}>Add range</Button>
           </div>}
           <label style={field}>Terms and conditions (optional)<textarea style={entry} rows={2} value={offer.terms || ''} maxLength={1000} onChange={e => change(index, { terms: e.target.value })} /></label>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>

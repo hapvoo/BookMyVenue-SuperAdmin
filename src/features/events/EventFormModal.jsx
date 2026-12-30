@@ -531,6 +531,13 @@ export default function EventFormModal({ event, onClose, onCreate, onUpdate, sho
                     >
                       Remove
                     </Button>
+                    <label style={{ ...label, flex: '1 1 100%', minWidth: 0 }}>
+                      Ticket description (optional)
+                      <textarea className="bmva" rows={4} maxLength={3000} style={textarea}
+                        placeholder={'• Entry eligibility\n• Age restrictions\n• Inclusions and conditions'} value={row.description ?? ''}
+                        onChange={(e) => setTicket(index, { description: e.target.value })} />
+                      <small style={{ fontWeight: 400 }}>Start a line with a dash or bullet character to make a bullet point.</small>
+                    </label>
                   </div>
                 )
               })}
