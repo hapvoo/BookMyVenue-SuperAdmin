@@ -8,6 +8,7 @@ import BannersTab from './BannersTab.jsx'
 import FeaturedEventsTab from './FeaturedEventsTab.jsx'
 import FeaturedVenuesTab from './FeaturedVenuesTab.jsx'
 import SponsoredTab from './SponsoredTab.jsx'
+import FestivalTab from './FestivalTab.jsx'
 import { moveItem } from './bannerSpec.js'
 import { Check, Field, MoveButtons, hintStyle, inputStyle, sectionTitle } from './homepageUi.jsx'
 
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'sponsored', label: 'Sponsored listings' },
   { key: 'venues', label: 'Featured venues' },
   { key: 'sections', label: 'Homepage sections' },
+  { key: 'festival', label: 'Festival Management' },
 ]
 
 // Spotlight and Newly added used to repeat the main venue list; they are now
@@ -254,6 +256,7 @@ export default function HomepagePage() {
         {tab === 'venues' && <FeaturedVenuesTab data={data} run={run} />}
         {tab === 'sponsored' && <SponsoredTab data={data} run={run} />}
         {tab === 'sections' && <SectionsTab data={data} run={run} />}
+        {tab === 'festival' && <FestivalTab key={data.revision} data={data} run={run} />}
       </div>
     </div>
   )

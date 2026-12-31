@@ -247,6 +247,7 @@ export const adminApi = {
   // a 409 STALE_HOMEPAGE means another admin saved first — err.detail.homepage
   // carries the latest payload.
   getHomepage: () => request('/homepage'),
+  saveFestival: (revision, festival) => request('/homepage/festival', { method: 'PUT', body: { revision, festival } }),
   saveHomepageSections: (revision, sections) =>
     request('/homepage/sections', { method: 'PUT', body: { revision, sections } }),
   sponsoredListings: (kind, q, { signal } = {}) =>
