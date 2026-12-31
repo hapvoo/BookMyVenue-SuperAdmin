@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { adminApi } from '../../services/adminApi.js'
 import { useAdmin } from '../../context/AdminContext.jsx'
+import ExportButton from '../../components/ui/ExportButton.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Icon from '../../components/ui/Icon.jsx'
@@ -92,6 +93,7 @@ export default function EventOrdersModal({ event, onClose }) {
     }
   }, [onClose])
 
+  const summary = data?.financialSummary
   const orders = data?.orders || []
 
   return (
@@ -130,16 +132,26 @@ export default function EventOrdersModal({ event, onClose }) {
               {event.name}
             </div>
           </div>
+          <ExportButton label="Download Excel" what="event bookings"
+            filename={`event_${event.id}_bookings.xlsx`}
+            fetchFile={() => adminApi.exportEventOrders(event.id)}
+            disabled={state !== 'ready' || busyId !== null}
+          />
           <Button variant="ghost" size="sm" onClick={onClose}>Close</Button>
         </div>
 
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {state === 'ready' && (
+          {state === 'ready' && summary && (
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {[
-                ['Orders', orders.length],
-                ['Tickets sold', data.ticketsSold],
-                ['Revenue', `₹${inr(data.revenue)}`],
+                ['Total orders', summary.totalOrders],
+                ['Tickets sold', summary.ticketsSold],
+                ['Vendor payable', `₹${inr(summary.vendorPayable)}`],
+                ['HAPVOO convenience fee earnings', `₹${inr(summary.feeEarnings)}`],
+                ['Total collected (after refunds)', `₹${inr(summary.totalCollected)}`],
+                ...Object.entries(summary.sources).map(([source, values]) => [
+                  `${source} bookings`, `${values.orders} orders · ₹${inr(values.collected)} net`,
+                ]),
               ].map(([title, value]) => (
                 <div
                   key={title}

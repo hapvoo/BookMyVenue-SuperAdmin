@@ -188,6 +188,7 @@ export const adminApi = {
   updateEvent: (id, patch) => request(`/events/${id}`, { method: 'PATCH', body: patch }),
   deleteEvent: (id) => request(`/events/${id}`, { method: 'DELETE' }),
   // Who bought tickets for one event, and whether they actually paid.
+  exportEventOrders: (id) => request(`/events/${id}/orders?export=xlsx`, { blob: true }),
   getEventOrders: (id, params = {}) => {
     const query = new URLSearchParams(
       Object.entries(params).filter(([, v]) => v != null && v !== ''),
